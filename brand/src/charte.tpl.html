@@ -1,0 +1,353 @@
+<style>
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,__F400__) format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,__F600__) format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,__F700__) format("woff2");}
+@font-face{font-family:"Poppins";font-style:italic;font-weight:300;font-display:swap;src:url(data:font/woff2;base64,__F300I__) format("woff2");}
+
+:root{
+  --bleu:#12609E; --bleu-f:#0C4370; --jaune:#F4C01B; --vert:#0E9A5B;
+  --rouge:#E0342B; --encre:#1E3A5C;
+  --papier:#F3F6FA; --carte:#FFFFFF; --texte:#16283F; --doux:#5C7391;
+  --trait:#D3DEEA; --puce:#E7EEF6;
+  --ombre:0 1px 2px rgba(12,67,112,.06), 0 12px 32px -18px rgba(12,67,112,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papier:#0A1622; --carte:#101F30; --texte:#E6EEF7; --doux:#93A9C1;
+    --trait:#22374C; --puce:#17293C; --encre:#C7D8EA; --bleu:#3E93D8;
+    --ombre:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --papier:#0A1622; --carte:#101F30; --texte:#E6EEF7; --doux:#93A9C1;
+  --trait:#22374C; --puce:#17293C; --encre:#C7D8EA; --bleu:#3E93D8;
+  --ombre:0 1px 2px rgba(0,0,0,.4), 0 14px 34px -20px rgba(0,0,0,.8);
+}
+:root[data-theme="light"]{
+  --papier:#F3F6FA; --carte:#FFFFFF; --texte:#16283F; --doux:#5C7391;
+  --trait:#D3DEEA; --puce:#E7EEF6; --encre:#1E3A5C; --bleu:#12609E;
+  --ombre:0 1px 2px rgba(12,67,112,.06), 0 12px 32px -18px rgba(12,67,112,.35);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--papier); color:var(--texte);
+  font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:400; font-size:16px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1080px; margin:0 auto; padding:clamp(28px,5vw,72px) clamp(20px,4vw,56px) 96px;}
+
+/* ---------- en-tête ---------- */
+.tete{display:flex; flex-wrap:wrap; align-items:flex-end; gap:28px;
+  padding-bottom:34px; border-bottom:2px solid var(--trait);}
+.tete .marque{width:96px; flex:none;}
+.tete .marque svg{width:100%; height:auto; display:block;}
+.tete h1{margin:0; font-size:clamp(28px,4.4vw,44px); font-weight:700;
+  letter-spacing:-.02em; line-height:1.1; text-wrap:balance;}
+.tete p{margin:6px 0 0; color:var(--doux); max-width:58ch;}
+.eyebrow{font-size:12px; font-weight:600; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--bleu);}
+
+/* ---------- sections en fiche technique ---------- */
+.section{display:grid; grid-template-columns:200px minmax(0,1fr);
+  gap:12px 40px; padding:52px 0; border-bottom:1px solid var(--trait);}
+.section > .libelle{position:sticky; top:20px; align-self:start;}
+.section h2{margin:0; font-size:19px; font-weight:600; letter-spacing:-.01em;}
+.section .note{margin:8px 0 0; font-size:13.5px; line-height:1.6; color:var(--doux);}
+.contenu{display:flex; flex-direction:column; gap:26px; min-width:0;}
+@media (max-width:760px){
+  .section{grid-template-columns:1fr; gap:18px; padding:40px 0;}
+  .section > .libelle{position:static;}
+}
+
+/* ---------- cartes ---------- */
+.carte{background:var(--carte); border:1px solid var(--trait); border-radius:14px;
+  padding:30px; box-shadow:var(--ombre);}
+.carte.sombre{background:var(--bleu-f); border-color:transparent;}
+.carte.blanc{background:#FFFFFF; border-color:#D3DEEA;}
+.carte.blanc .legende{color:#5C7391;}
+.carte.blanc .tag{background:#E7EEF6; color:#5C7391;}
+.carte svg{width:100%; height:auto; display:block;}
+.duo{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px;}
+.legende{margin:12px 0 0; font-size:12.5px; letter-spacing:.02em; color:var(--doux);}
+.carte.sombre .legende{color:#9FBDD8;}
+
+/* ---------- avant / après ---------- */
+.avant-apres{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px;}
+.avant-apres figure{margin:0;}
+.avant-apres img{width:100%; height:auto; display:block; border-radius:8px;}
+.tag{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.16em;
+  text-transform:uppercase; padding:4px 10px; border-radius:999px;
+  background:var(--puce); color:var(--doux); margin-bottom:14px;}
+.tag.neuf{background:var(--bleu); color:#fff;}
+
+/* ---------- palette ---------- */
+.palette{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;}
+.teinte{border:1px solid var(--trait); border-radius:12px; overflow:hidden; background:var(--carte);}
+.teinte .bloc{height:88px;}
+.teinte .info{padding:12px 14px 14px;}
+.teinte .nom{font-weight:600; font-size:14px;}
+.teinte .hex{font-size:13px; color:var(--doux); font-variant-numeric:tabular-nums;
+  letter-spacing:.04em; text-transform:uppercase;}
+.teinte .role{font-size:12px; color:var(--doux); margin-top:6px; line-height:1.5;}
+
+/* ---------- typo ---------- */
+.specimen{border:1px solid var(--trait); border-radius:12px; background:var(--carte);
+  padding:22px 26px; display:grid; grid-template-columns:150px 1fr; gap:8px 24px; align-items:baseline;}
+.specimen .r{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--doux);}
+.specimen .e{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+@media (max-width:640px){ .specimen{grid-template-columns:1fr; gap:2px 0;} .specimen .e{white-space:normal;} }
+
+/* ---------- règles ---------- */
+.regles{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px;}
+.regle{background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:18px 20px;}
+.regle .titre{font-weight:600; font-size:14px; margin-bottom:4px;}
+.regle p{margin:0; font-size:13px; color:var(--doux); line-height:1.6;}
+.interdits{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px;}
+.interdit{background:var(--carte); border:1px solid var(--trait); border-radius:12px;
+  padding:20px; position:relative; overflow:hidden;}
+.interdit .vign{height:86px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:14px; overflow:hidden; background:#FFFFFF; border-radius:8px;
+  border:1px solid #E2EAF3;}
+.interdit .vign svg{width:180px; height:auto;}
+.interdit p{margin:0; font-size:12.5px; color:var(--doux); line-height:1.55;}
+.interdit .croix{color:var(--rouge); font-weight:700; font-size:13px; letter-spacing:.02em;
+  display:block; margin-bottom:4px;}
+.interdit .vign.etire svg{width:148px; transform:scaleX(1.52); transform-origin:center;}
+.interdit .vign.penche svg{width:160px; transform:rotate(-9deg);}
+.interdit .vign.fond-dur{background:linear-gradient(120deg,#F4C01B,#0E9A5B); border-color:transparent;}
+.interdit .vign.fond-dur svg{width:158px;}
+.interdit .vign.teinte-fausse svg{filter:hue-rotate(160deg) saturate(1.5);}
+
+/* ---------- zone de protection ---------- */
+.protection{background:var(--carte); border:1px solid var(--trait); border-radius:14px;
+  padding:26px; box-shadow:var(--ombre);}
+.protection .cadre{position:relative; padding:0;}
+.protection svg{width:100%; height:auto; display:block;}
+.mesures{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:18px;
+  font-size:13px; color:var(--doux);}
+.mesures b{color:var(--texte); font-weight:600;}
+
+/* ---------- fichiers ---------- */
+.table-wrap{overflow-x:auto; border:1px solid var(--trait); border-radius:12px; background:var(--carte);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:520px;}
+th,td{text-align:left; padding:12px 18px; border-bottom:1px solid var(--trait); vertical-align:top;}
+th{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--doux); font-weight:600;}
+tr:last-child td{border-bottom:none;}
+td code{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace; font-size:12.5px;
+  background:var(--puce); padding:2px 7px; border-radius:5px; white-space:nowrap;}
+
+footer{margin-top:56px; font-size:13px; color:var(--doux); line-height:1.7;}
+footer .sig{font-style:italic; font-weight:300; color:var(--bleu); font-size:17px;}
+</style>
+
+<div class="page">
+
+  <header class="tete">
+    <div class="marque">__SYMBOLE__</div>
+    <div>
+      <div class="eyebrow">Charte de marque · 2026</div>
+      <h1>MAFOYA ONG</h1>
+      <p>Refonte de l'identité visuelle : la comète, le mot-symbole et la signature
+        redessinés en vectoriel, déclinés pour l'impression, le web et les réseaux.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Ce qui change</h2>
+      <p class="note">Même idée, même symbolique : une étoile filante aux couleurs du drapeau
+        et un mot-symbole bleu. Tout a été retracé au propre.</p>
+    </div>
+    <div class="contenu">
+      <div class="avant-apres">
+        <figure class="carte blanc">
+          <span class="tag">Avant · scan</span>
+          <img src="data:image/jpeg;base64,__ORIGINAL__" alt="Logo MAFOYA ONG d'origine, numérisé">
+          <p class="legende">Tracé pixellisé, contours irréguliers, lettrage étiré, couleurs
+            non fixées, aucune version pour fond sombre.</p>
+        </figure>
+        <figure class="carte blanc">
+          <span class="tag neuf">Après · vectoriel</span>
+          <div>__LOGO__</div>
+          <p class="legende">Géométrie construite (arc de cercle, étoile à 5 branches régulière),
+            lettrage vectorisé, couleurs codifiées, 9 déclinaisons.</p>
+        </figure>
+      </div>
+      <div class="regles">
+        <div class="regle"><div class="titre">Comète reconstruite</div>
+          <p>La traîne suit un seul arc de cercle : vert qui s'affine vers le bas,
+            rouge qui file vers la droite. L'étoile est régulière, plus lisible en petit.</p></div>
+        <div class="regle"><div class="titre">Lettrage vectorisé</div>
+          <p>MAFOYA en Poppins Bold, approches resserrées à la main. Le texte est converti
+            en courbes : aucune police à installer, aucun risque de substitution.</p></div>
+        <div class="regle"><div class="titre">« ONG » aligné</div>
+          <p>Le suffixe passe sur la ligne de base du mot-symbole, en jaune, à un pas
+            constant — il ne flotte plus sous le A.</p></div>
+        <div class="regle"><div class="titre">Signature posée</div>
+          <p>« Tout en espoir ! » en italique léger, interlettré, calé sur le bord gauche
+            du mot-symbole : la devise devient un élément stable de la marque.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Logo principal</h2>
+      <p class="note">Version horizontale, à utiliser par défaut : en-têtes de courrier,
+        site, banderoles, plaques.</p>
+    </div>
+    <div class="contenu">
+      <div class="carte blanc">__LOGO__</div>
+      <div class="duo">
+        <div class="carte sombre">__LOGO_BLANC__
+          <p class="legende">Fond sombre — bleu profond, photo, vidéo.</p></div>
+        <div class="carte blanc">__LOGO_MONO__
+          <p class="legende">Monochrome — tampon, gravure, fax, sérigraphie 1 couleur.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Version verticale</h2>
+      <p class="note">Pour les formats étroits ou carrés : affiches, t-shirts, tampons,
+        page de garde de rapport.</p>
+    </div>
+    <div class="contenu">
+      <div class="duo">
+        <div class="carte blanc">__LOGO_VERTICAL__</div>
+        <div class="carte sombre">__LOGO_VERTICAL_BLANC__</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Symbole seul</h2>
+      <p class="note">La comète peut vivre seule dès que le nom est déjà présent :
+        avatar, favicon, filigrane, tampon.</p>
+    </div>
+    <div class="contenu">
+      <div class="duo">
+        <div class="carte blanc" style="display:flex;align-items:center;justify-content:center;">
+          <div style="width:190px">__SYMBOLE__</div></div>
+        <div class="carte blanc" style="display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap;">
+          <div style="width:120px">__AVATAR__</div>
+          <div style="width:64px">__AVATAR__</div>
+          <div style="width:32px">__AVATAR__</div>
+        </div>
+      </div>
+      <p class="legende">L'avatar rond tient jusqu'à 32 px : c'est le format pour WhatsApp,
+        Facebook et la pastille du navigateur.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Couleurs</h2>
+      <p class="note">Trois couleurs du drapeau pour la comète, un bleu pour le nom,
+        une encre pour les textes. Rien d'autre.</p>
+    </div>
+    <div class="contenu">
+      <div class="palette">__PALETTE__</div>
+      <div class="regles">
+        <div class="regle"><div class="titre">Impression</div>
+          <p>Bleu MAFOYA ≈ Pantone 3005 C · Jaune espoir ≈ Pantone 116 C ·
+            Vert ≈ Pantone 348 C · Rouge ≈ Pantone 485 C. À confirmer avec l'imprimeur.</p></div>
+        <div class="regle"><div class="titre">Lisibilité</div>
+          <p>Le jaune ne sert jamais à écrire un texte long sur fond blanc : il est réservé
+            à « ONG », à l'étoile et aux aplats.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Typographie</h2>
+      <p class="note">Poppins, une linéale géométrique libre (Open Font License),
+        proche du lettrage d'origine et disponible partout.</p>
+    </div>
+    <div class="contenu">
+      <div class="specimen">
+        <div class="r">Bold 700</div><div class="e" style="font-weight:700;font-size:30px;letter-spacing:.005em;">MAFOYA</div>
+        <div class="r">SemiBold 600</div><div class="e" style="font-weight:600;font-size:19px;">Titres, intertitres, boutons</div>
+        <div class="r">Regular 400</div><div class="e" style="font-size:16px;">Texte courant, rapports, formulaires</div>
+        <div class="r">Light Italic 300</div><div class="e" style="font-weight:300;font-style:italic;font-size:20px;letter-spacing:.06em;">Tout en espoir !</div>
+      </div>
+      <div class="regles">
+        <div class="regle"><div class="titre">Dans le logo</div>
+          <p>Le lettrage est vectorisé : il ne bouge pas, quelle que soit la machine.</p></div>
+        <div class="regle"><div class="titre">Dans les documents</div>
+          <p>Poppins pour les titres. Si elle n'est pas installée, Calibri ou Arial
+            en remplacement — jamais une police fantaisie.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>Zone de protection</h2>
+      <p class="note">Une marge libre égale à la hauteur du « M » tout autour du logo.
+        Rien ne s'y installe.</p>
+    </div>
+    <div class="contenu">
+      <div class="protection">
+        <div class="cadre">__PROTECTION__</div>
+        <div class="mesures">
+          <span><b>Marge minimale</b> — hauteur du M</span>
+          <span><b>Largeur mini écran</b> — 180 px</span>
+          <span><b>Largeur mini impression</b> — 40 mm</span>
+          <span><b>Sous 40 mm</b> — utiliser le symbole seul</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="libelle">
+      <h2>À éviter</h2>
+      <p class="note">Le logo est fourni en vectoriel : il n'y a jamais de raison
+        de le refabriquer.</p>
+    </div>
+    <div class="contenu">
+      <div class="interdits">
+        <div class="interdit"><div class="vign etire">__LOGO__</div>
+          <span class="croix">✕ Déformer</span>
+          <p>Toujours redimensionner en conservant les proportions.</p></div>
+        <div class="interdit"><div class="vign penche">__LOGO__</div>
+          <span class="croix">✕ Incliner</span>
+          <p>Le logo reste horizontal, jamais tourné ni arqué.</p></div>
+        <div class="interdit"><div class="vign teinte-fausse">__LOGO__</div>
+          <span class="croix">✕ Recolorer</span>
+          <p>Hors palette, uniquement le monochrome fourni.</p></div>
+        <div class="interdit"><div class="vign fond-dur">__LOGO__</div>
+          <span class="croix">✕ Fond chargé</span>
+          <p>Sur photo ou aplat vif, poser la version blanche.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="border-bottom:none;">
+    <div class="libelle">
+      <h2>Fichiers</h2>
+      <p class="note">Dossier <code>brand/</code> du dépôt. Les SVG sont la source ;
+        les PNG sont pour les outils qui ne lisent pas le vectoriel.</p>
+    </div>
+    <div class="contenu">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fichier</th><th>Usage</th></tr></thead>
+          <tbody>__FICHIERS__</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="sig">Tout en espoir !</p>
+    <p>Identité MAFOYA ONG — comète, mot-symbole et signature redessinés en vectoriel.
+      Lettrage Poppins (SIL Open Font License), converti en courbes dans les fichiers de logo.</p>
+  </footer>
+</div>
