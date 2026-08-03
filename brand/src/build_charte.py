@@ -9,21 +9,19 @@ FONTS = os.path.join(ICI, "package", "files")      # cf. README
 ORIGINAL = os.path.join(ICI, "logo-origine.jpg")   # scan du logo d'origine
 
 PALETTE = [
-    ("Bleu MAFOYA", "#12609E", "Mot-symbole, titres, liens."),
-    ("Bleu profond", "#0C4370", "Fonds sombres, version monochrome."),
-    ("Jaune espoir", "#F4C01B", "Étoile, « ONG », accents."),
-    ("Vert", "#0E9A5B", "Traîne de la comète."),
-    ("Rouge", "#E0342B", "Traîne de la comète, alertes."),
-    ("Encre", "#1E3A5C", "Signature, texte courant."),
+    ("Bleu MAFOYA", "#1A7CC4", "Mot-symbole, titres, liens."),
+    ("Bleu profond", "#0F4C7A", "Fonds sombres, version monochrome."),
+    ("Jaune", "#F8CE2B", "Étoile et « Ong »."),
+    ("Vert", "#17845F", "Traîne de la comète."),
+    ("Rouge", "#DC3B36", "Traîne de la comète."),
+    ("Encre", "#474D5E", "Signature « Tout en espoir ! »."),
 ]
 
 FICHIERS = [
-    ("mafoya-logo.svg", "Logo horizontal couleur — usage par défaut."),
-    ("mafoya-logo-blanc.svg", "Logo horizontal pour fond sombre ou photo."),
+    ("mafoya-logo.svg", "Logo couleur — usage par défaut."),
+    ("mafoya-logo-blanc.svg", "Logo pour fond sombre ou photo."),
     ("mafoya-logo-monochrome.svg", "Une seule couleur (bleu profond) — tampon, gravure."),
     ("mafoya-logo-noir.svg", "Une seule couleur noire — photocopie, fax, petites annonces."),
-    ("mafoya-logo-vertical.svg", "Version empilée pour formats étroits ou carrés."),
-    ("mafoya-logo-vertical-blanc.svg", "Version empilée pour fond sombre."),
     ("mafoya-symbole.svg", "Comète seule, fond transparent."),
     ("mafoya-avatar.svg", "Comète sur pastille ronde bleue — réseaux sociaux."),
     ("mafoya-favicon.svg", "Comète sur carré blanc arrondi — onglet, application."),
@@ -73,8 +71,6 @@ if __name__ == "__main__":
         "__ORIGINAL__": b64(ORIGINAL),
         "__LOGO_BLANC__": inline_svg("mafoya-logo-blanc.svg"),
         "__LOGO_MONO__": inline_svg("mafoya-logo-monochrome.svg"),
-        "__LOGO_VERTICAL_BLANC__": inline_svg("mafoya-logo-vertical-blanc.svg"),
-        "__LOGO_VERTICAL__": inline_svg("mafoya-logo-vertical.svg"),
         "__LOGO__": inline_svg("mafoya-logo.svg"),
         "__SYMBOLE__": inline_svg("mafoya-symbole.svg"),
         "__AVATAR__": inline_svg("mafoya-avatar.svg"),

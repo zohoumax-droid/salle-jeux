@@ -11,7 +11,6 @@ EXPORTS = [
     ("mafoya-logo.svg", "mafoya-logo-2400.png", 2400),
     ("mafoya-logo-blanc.svg", "mafoya-logo-blanc-2400.png", 2400),
     ("mafoya-logo-monochrome.svg", "mafoya-logo-monochrome-2400.png", 2400),
-    ("mafoya-logo-vertical.svg", "mafoya-logo-vertical-1600.png", 1600),
     ("mafoya-symbole.svg", "mafoya-symbole-1024.png", 1024),
     ("mafoya-avatar.svg", "mafoya-avatar-1024.png", 1024),
     ("mafoya-favicon.svg", "mafoya-icone-512.png", 512),
