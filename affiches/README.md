@@ -1,39 +1,57 @@
-# Affiche — Assomption · Complexe Hôtelier GPS
+# Affiches — Complexe Hôtelier GPS
 
-Affiche de vœux pour la fête de l'Assomption, 15 août 2026.
+## Affiche de l'Assomption — 15 août 2026
 
-## Fichiers
+Reprend la maquette de l'affiche du 1er août (photo de façade, badge enseigne,
+badge date, message de vœux, cartes de services, contact, bandeau tricolore).
 
 | Fichier | Usage |
 |---|---|
-| `affiche-assomption-gps.pdf` | **Impression.** A3 (297 × 420 mm), vectoriel pur, net à n'importe quelle échelle — l'imprimeur peut l'agrandir en A2 ou A1 sans perte. 67 Ko. |
-| `affiche-assomption-gps.png` | **Écran.** 3500 × 4950 px (≈ 300 dpi en A3), avec le grain de papier. À envoyer sur WhatsApp, en story, ou à afficher sur un écran de hall. |
-| `PHILOSOPHIE-SILENCE-ASCENDANT.md` | Le manifeste esthétique dont l'affiche est l'expression. |
-| `src/` | La source. Toute la géométrie est calculée, rien n'est placé à la main. |
+| `affiche-assomption-gps-2026-web.png` | **WhatsApp, Facebook, statut.** 1080 × 1524 px, 0,7 Mo — se charge vite. |
+| `affiche-assomption-gps-2026.png` | **Grand format écran / impression A5-A4.** 2160 × 3048 px. |
+| `affiche-assomption-gps-2026.pdf` | **Impression A4** (210 × 297 mm), sans marge blanche. |
 
-## Conseils d'impression
+### La photo
 
-- Format conseillé : **A3 sur papier mat 250 g**, ou A2 pour le hall.
-- Fond bleu nuit à fond perdu : demander une impression **sans marge blanche**.
-- Le PDF est déjà au bon format, ne pas cocher « ajuster à la page ».
+La photo de façade a été extraite de l'affiche du 1er août, qui n'existait
+qu'en capture d'écran de 726 px de large. Elle a été détourée sous les badges,
+son ciel prolongé, puis agrandie (LANCZOS + accentuation).
 
-## Ce que dit l'image
+**Résultat : très bien à l'écran et jusqu'en A4, un peu douce au-delà.**
+Pour un tirage A3 ou une bâche, fournir la photo d'origine de l'établissement
+et régénérer : le reste de l'affiche est vectoriel, donc net à toute taille.
 
-Une planche d'observation : la lumière naît au centre, les strates se
-raréfient en montant vers elle, douze étoiles couronnent l'arc supérieur et
-un mince limbe lunaire épouse le bord inférieur. Le lecteur pressé y voit
-une composition calme ; qui connaît la fête y reconnaîtra la femme de
-l'Apocalypse, « couronnée de douze étoiles, la lune sous ses pieds ».
+### Textes de l'affiche
 
-## Régénérer (autre date, autre texte)
+- Enseigne : COMPLEXE HÔTELIER GPS
+- Vœux : « Une bonne fête de l'Assomption » — Solennité de l'Assomption de Marie
+- Services : Chambres, suites et terrasses · Cuisine locale et internationale, grands vins
+- Contact : +229 01 60 28 10 10 — Cotonou · Bénin
+- Signature : « Donnons du plaisir au corps et à l'âme »
 
-Les textes et la palette sont en haut de `src/generer-affiche.py`.
+> L'adresse précise (quartier, rue) reste à compléter : l'affiche du 1er août
+> portait encore un texte de remplacement à cet endroit.
+
+## Variante artistique
+
+Une seconde proposition, sans photo : une planche d'observation céleste
+(le soleil, douze étoiles, le limbe lunaire) en bleu nuit et or.
+
+| Fichier | Usage |
+|---|---|
+| `variante-affiche-celeste.pdf` | A3 vectoriel, net à n'importe quel agrandissement (67 Ko). |
+| `variante-affiche-celeste.png` | 3500 × 4950 px (≈ 300 dpi en A3). |
+| `variante-philosophie-silence-ascendant.md` | Le manifeste esthétique de cette variante. |
+
+## Régénérer
 
 ```bash
 cd src
-AFFICHE_FONTS=/chemin/vers/polices python3 generer-affiche.py   # écrit affiche.html
-node rendre.js                                                  # écrit le PNG et le PDF
+python3 generer-flyer.py && node rendre-flyer.js                    # affiche principale
+python3 generer-variante-celeste.py && node rendre-variante-celeste.js   # variante
 ```
 
-Polices utilisées (toutes sous licence OFL) : **Italiana** pour le titre,
-**Geist Mono** pour les indications, **Crimson Pro Italic** pour la ligne de vœux.
+Les textes, la palette et les proportions sont en haut de chaque script.
+Polices utilisées, toutes sous licence OFL : **Outfit** et **Work Sans**
+pour l'affiche principale, **Italiana**, **Geist Mono** et **Crimson Pro**
+pour la variante.
