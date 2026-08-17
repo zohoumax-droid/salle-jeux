@@ -1,0 +1,46 @@
+{
+  "name": "Perkis Shop — Boutique en ligne au Bénin",
+  "short_name": "Perkis Shop",
+  "description": "Mode femme et homme, enfants, jouets, maison, beauté, électronique et produits locaux. Livraison partout au Bénin.",
+  "id": "perkis-shop",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0e7a5a",
+  "orientation": "any",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230e7a5a'/%3E%3Ctext x='256' y='350' font-size='280' text-anchor='middle'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230e7a5a'/%3E%3Ctext x='256' y='340' font-size='230' text-anchor='middle'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Toute la boutique",
+      "short_name": "Boutique",
+      "url": "./index.html#/boutique"
+    },
+    {
+      "name": "Mon panier",
+      "short_name": "Panier",
+      "url": "./index.html#/panier"
+    },
+    {
+      "name": "Mes commandes",
+      "short_name": "Commandes",
+      "url": "./index.html#/compte"
+    }
+  ]
+}

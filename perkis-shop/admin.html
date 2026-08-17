@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestion — Perkis Shop</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e7a5a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e7a5a'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/css/perkis.css">
+<style>
+  /* Mise en page propre au back-office */
+  .admin-entete {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--vert-800); color: #fff;
+    box-shadow: var(--ombre-2);
+  }
+  .admin-barre { display: flex; align-items: center; gap: 12px; height: 56px; }
+  .admin-onglets {
+    display: flex; gap: 3px; overflow-x: auto; padding: 0 0 8px;
+    scrollbar-width: none;
+  }
+  .admin-onglets::-webkit-scrollbar { display: none; }
+  .admin-onglet {
+    padding: 7px 14px; border-radius: var(--r-full); font-size: 13.5px;
+    font-weight: 600; color: rgba(255,255,255,.75); white-space: nowrap;
+    transition: background var(--transition), color var(--transition);
+  }
+  .admin-onglet:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .admin-onglet.est-actif { background: #fff; color: var(--vert-800); }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  @media (min-width: 760px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat-carte {
+    background: var(--surface); border: 1px solid var(--bordure);
+    border-radius: var(--r-md); padding: 14px;
+  }
+  .stat-valeur { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .stat-libelle { font-size: 12px; color: var(--texte-faible); margin-top: 2px; }
+
+  .tableau { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tableau th {
+    text-align: left; padding: 9px 10px; font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--texte-faible); border-bottom: 2px solid var(--bordure);
+    white-space: nowrap;
+  }
+  .tableau td { padding: 9px 10px; border-bottom: 1px solid var(--bordure); vertical-align: middle; }
+  .tableau tr:hover td { background: var(--surface-2); }
+  .tableau-vignette { width: 42px; height: 42px; border-radius: var(--r-xs); object-fit: cover; }
+  .tableau-defile { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .modale-fond {
+    position: fixed; inset: 0; background: rgba(8,20,15,.6); z-index: 200;
+    display: none; align-items: flex-start; justify-content: center; padding: 16px;
+    overflow-y: auto; backdrop-filter: blur(2px);
+  }
+  .modale-fond.est-ouverte { display: flex; }
+  .modale {
+    background: var(--fond); border-radius: var(--r-lg); width: min(680px, 100%);
+    box-shadow: var(--ombre-3); margin: auto; overflow: hidden;
+  }
+  .modale-entete {
+    display: flex; align-items: center; gap: 10px; padding: 15px 18px;
+    border-bottom: 1px solid var(--bordure); background: var(--surface);
+    position: sticky; top: 0; z-index: 2;
+  }
+  .modale-corps { padding: 18px; }
+  .modale-pied {
+    padding: 14px 18px; border-top: 1px solid var(--bordure);
+    background: var(--surface); display: flex; gap: 9px; justify-content: flex-end;
+  }
+
+  .connexion {
+    max-width: 380px; margin: 12vh auto; background: var(--surface);
+    border: 1px solid var(--bordure); border-radius: var(--r-lg);
+    padding: 26px 22px; box-shadow: var(--ombre-2);
+  }
+
+  .apercu-images { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .apercu-image { position: relative; width: 74px; height: 74px; }
+  .apercu-image img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--bordure); }
+  .apercu-image button {
+    position: absolute; top: -6px; right: -6px; width: 22px; height: 22px;
+    border-radius: var(--r-full); background: var(--danger); color: #fff;
+    font-size: 12px; display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--ombre-1);
+  }
+
+  .avis-info {
+    background: var(--bleu-100); border-left: 3px solid var(--bleu-500);
+    padding: 11px 13px; border-radius: var(--r-sm); font-size: 13px; margin-bottom: 14px;
+  }
+  .avis-attention {
+    background: var(--accent-clair); border-left: 3px solid var(--or-500);
+    padding: 11px 13px; border-radius: var(--r-sm); font-size: 13px; margin-bottom: 14px;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ Écran de connexion ============ -->
+<div id="ecran-connexion">
+  <div class="connexion">
+    <div class="texte-centre" style="margin-bottom:18px">
+      <div style="font-size:40px">🛍️</div>
+      <h1 style="font-size:20px;margin-top:6px">Espace gestion</h1>
+      <p class="texte-faible" id="connexion-sous-titre">Perkis Shop</p>
+    </div>
+    <div class="champ">
+      <label class="champ-label" for="code-acces">Code d'accès</label>
+      <input class="champ-saisie" type="password" id="code-acces" autocomplete="current-password" placeholder="••••••">
+      <div class="champ-erreur est-cache" id="erreur-code"></div>
+    </div>
+    <button class="btn btn--principal btn--bloc btn--lg" id="btn-connexion">Entrer</button>
+    <p class="texte-faible texte-centre" style="margin-top:14px" id="aide-connexion"></p>
+    <p class="texte-centre" style="margin-top:12px"><a class="lien-plus" href="./index.html">← Retour à la boutique</a></p>
+  </div>
+</div>
+
+<!-- ============ Back-office ============ -->
+<div id="ecran-admin" class="est-cache">
+
+  <header class="admin-entete">
+    <div class="conteneur">
+      <div class="admin-barre">
+        <a class="logo" href="./index.html" style="color:#fff">
+          <span class="logo-marque">⚙️</span>
+          <span class="logo-texte">Gestion</span>
+        </a>
+        <div class="pousse rangee" style="gap:6px">
+          <a class="btn btn--sm" href="./index.html" style="background:rgba(255,255,255,.15);color:#fff">Voir la boutique</a>
+          <button class="btn btn--sm" id="btn-deconnexion" style="background:rgba(255,255,255,.15);color:#fff">Quitter</button>
+        </div>
+      </div>
+      <nav class="admin-onglets" id="admin-onglets">
+        <button class="admin-onglet est-actif" data-onglet="tableau">📊 Tableau de bord</button>
+        <button class="admin-onglet" data-onglet="produits">🛍️ Produits</button>
+        <button class="admin-onglet" data-onglet="commandes">🧾 Commandes</button>
+        <button class="admin-onglet" data-onglet="parametres">⚙️ Paramètres</button>
+        <button class="admin-onglet" data-onglet="sauvegarde">💾 Sauvegarde</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur" style="padding-top:20px;padding-bottom:40px">
+    <div id="admin-contenu"></div>
+  </main>
+</div>
+
+<!-- Modale d'édition produit -->
+<div class="modale-fond" id="modale-produit">
+  <div class="modale">
+    <div class="modale-entete">
+      <h2 style="font-size:16px;flex:1" id="modale-titre">Nouveau produit</h2>
+      <button class="icone-btn" data-fermer-modale aria-label="Fermer">✕</button>
+    </div>
+    <div class="modale-corps" id="modale-corps"></div>
+    <div class="modale-pied">
+      <button class="btn btn--contour" data-fermer-modale>Annuler</button>
+      <button class="btn btn--principal" id="btn-enregistrer-produit">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="notifs" id="notifs" aria-live="polite"></div>
+
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/format.js"></script>
+<script src="./assets/js/media.js"></script>
+<script src="./assets/js/catalogue.js"></script>
+<script src="./assets/js/catalogue-perso.js"></script>
+<script src="./assets/js/store.js"></script>
+<script src="./assets/js/ui.js"></script>
+
+<script>
+/* ============================================================
+   Perkis Shop — Back-office
+   ------------------------------------------------------------
+   ⚠️ Le code d'accès protège l'écran, pas les données : ce site
+   est statique, tout s'exécute dans le navigateur. Les
+   modifications faites ici restent sur CET appareil jusqu'à ce
+   que vous publiiez le catalogue (onglet Sauvegarde).
+   Aucun visiteur ne peut modifier votre boutique en ligne.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var fmt = PERKIS.fmt;
+  var ui = PERKIS.ui;
+  var media = PERKIS.media;
+  var S = window.PerkisStore;
+
+  var CLE_CODE = 'perkis:admin-code';
+  var CLE_SESSION = 'perkis:admin-session';
+
+  var ongletActif = 'tableau';
+  var produitEnEdition = null;
+  var imagesEnEdition = [];
+
+  /* =========================================================
+     Accès
+     ========================================================= */
+  function codeEnregistre() {
+    return localStorage.getItem(CLE_CODE);
+  }
+
+  // Empreinte simple : évite d'écrire le code en clair. Ce n'est pas
+  // du chiffrement — la vraie protection viendra avec un serveur.
+  function empreinte(texte) {
+    var h = 5381;
+    for (var i = 0; i < texte.length; i++) h = ((h << 5) + h + texte.charCodeAt(i)) | 0;
+    return String(h);
+  }
+
+  function initConnexion() {
+    var existe = !!codeEnregistre();
+    document.getElementById('aide-connexion').textContent = existe
+      ? 'Code oublié ? Effacez les données du site dans votre navigateur pour le réinitialiser.'
+      : 'Première visite : choisissez un code d\'accès (6 caractères minimum). Notez-le, il n\'est récupérable qu\'en effaçant les données du site.';
+    document.getElementById('connexion-sous-titre').textContent = S.config().nom;
+    document.getElementById('code-acces').setAttribute('autocomplete', existe ? 'current-password' : 'new-password');
+
+    if (sessionStorage.getItem(CLE_SESSION) === 'ok') ouvrirAdmin();
+  }
+
+  function tenterConnexion() {
+    var champ = document.getElementById('code-acces');
+    var erreur = document.getElementById('erreur-code');
+    var valeur = champ.value;
+
+    function echec(message) {
+      erreur.textContent = message;
+      erreur.classList.remove('est-cache');
+      champ.classList.add('est-invalide');
+    }
+
+    if (!codeEnregistre()) {
+      if (valeur.length < 6) return echec('Choisissez un code d\'au moins 6 caractères.');
+      localStorage.setItem(CLE_CODE, empreinte(valeur));
+      ui.notif('Code d\'accès enregistré.', 'succes');
+    } else if (empreinte(valeur) !== codeEnregistre()) {
+      return echec('Code incorrect.');
+    }
+
+    sessionStorage.setItem(CLE_SESSION, 'ok');
+    ouvrirAdmin();
+  }
+
+  function ouvrirAdmin() {
+    document.getElementById('ecran-connexion').classList.add('est-cache');
+    document.getElementById('ecran-admin').classList.remove('est-cache');
+    rendre();
+  }
+
+  /* =========================================================
+     Rendu des onglets
+     ========================================================= */
+  function rendre() {
+    var zone = document.getElementById('admin-contenu');
+    switch (ongletActif) {
+      case 'produits': zone.innerHTML = vueProduits(); brancherProduits(); break;
+      case 'commandes': zone.innerHTML = vueCommandes(); brancherCommandes(); break;
+      case 'parametres': zone.innerHTML = vueParametres(); brancherParametres(); break;
+      case 'sauvegarde': zone.innerHTML = vueSauvegarde(); brancherSauvegarde(); break;
+      default: zone.innerHTML = vueTableau();
+    }
+  }
+
+  /* ---------------- Tableau de bord ---------------- */
+  function vueTableau() {
+    var produits = S.produits();
+    var commandes = S.commandes();
+    var cfg = S.config();
+
+    var chiffreAffaires = commandes
+      .filter(function (c) { return c.statut !== 'annulee'; })
+      .reduce(function (t, c) { return t + c.total; }, 0);
+
+    var enAttente = commandes.filter(function (c) { return c.statut === 'attente'; });
+    var stockFaible = produits.filter(function (p) { return p.stock > 0 && p.stock <= cfg.commande.stockFaible; });
+    var ruptures = produits.filter(function (p) { return p.stock <= 0; });
+
+    var html = '<h1 style="font-size:21px;margin-bottom:16px">Tableau de bord</h1>';
+
+    if (!cfg.whatsapp || cfg.whatsapp === '22900000000') {
+      html += '<div class="avis-attention">⚠️ <b>Votre numéro WhatsApp n\'est pas encore renseigné.</b> ' +
+        'Les commandes ne pourront pas vous parvenir. Allez dans <b>Paramètres → Contact</b>.</div>';
+    }
+
+    html += '<div class="stats">' +
+      statCarte(produits.length, 'produits en ligne', '🛍️') +
+      statCarte(commandes.length, 'commandes reçues', '🧾') +
+      statCarte(fmt.prix(chiffreAffaires), 'chiffre d\'affaires', '💰') +
+      statCarte(enAttente.length, 'à confirmer', '⏳') +
+      '</div>';
+
+    /* Commandes récentes */
+    html += '<div class="bloc-formulaire"><h2 class="bloc-titre">🧾 Dernières commandes</h2>';
+    if (!commandes.length) {
+      html += '<p class="texte-faible">Aucune commande pour l\'instant. Les commandes passées depuis ' +
+        'cet appareil apparaissent ici.</p>';
+    } else {
+      html += '<div class="tableau-defile"><table class="tableau"><thead><tr>' +
+        '<th>Référence</th><th>Client</th><th>Total</th><th>Statut</th><th>Date</th>' +
+        '</tr></thead><tbody>' +
+        commandes.slice(0, 8).map(function (c) {
+          return '<tr><td class="gras">' + fmt.esc(c.reference) + '</td>' +
+            '<td>' + fmt.esc(c.client.nom) + '</td>' +
+            '<td class="gras">' + fmt.prix(c.total) + '</td>' +
+            '<td><span class="statut statut--' + fmt.esc(c.statut) + '">' + fmt.esc(c.statut) + '</span></td>' +
+            '<td class="texte-faible">' + fmt.dateCourte(c.date) + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+    html += '</div>';
+
+    /* Alertes de stock */
+    if (ruptures.length || stockFaible.length) {
+      html += '<div class="bloc-formulaire"><h2 class="bloc-titre">📦 Stocks à surveiller</h2>' +
+        '<div class="tableau-defile"><table class="tableau"><thead><tr>' +
+        '<th></th><th>Produit</th><th>Rayon</th><th>Stock</th>' +
+        '</tr></thead><tbody>' +
+        ruptures.concat(stockFaible).slice(0, 12).map(function (p) {
+          return '<tr>' +
+            '<td><img class="tableau-vignette" src="' + fmt.esc(media.visuel(p)) + '" alt=""></td>' +
+            '<td>' + fmt.esc(p.nom) + '</td>' +
+            '<td class="texte-faible">' + fmt.esc(p.rayonNom) + '</td>' +
+            '<td>' + (p.stock <= 0
+              ? '<span class="badge badge--rupture">Rupture</span>'
+              : '<span class="badge badge--stock">' + p.stock + '</span>') + '</td>' +
+            '</tr>';
+        }).join('') +
+        '</tbody></table></div></div>';
+    }
+
+    /* Répartition par rayon */
+    html += '<div class="bloc-formulaire"><h2 class="bloc-titre">📚 Répartition du catalogue</h2>' +
+      '<div class="tableau-defile"><table class="tableau"><thead><tr>' +
+      '<th>Rayon</th><th>Produits</th><th>Prix moyen</th><th>En promo</th>' +
+      '</tr></thead><tbody>' +
+      PERKIS.rayons.map(function (r) {
+        var liste = produits.filter(function (p) { return p.rayon === r.id; });
+        if (!liste.length) return '';
+        var moyenne = liste.reduce(function (t, p) { return t + p.prix; }, 0) / liste.length;
+        var promos = liste.filter(function (p) { return p.promo; }).length;
+        return '<tr><td>' + r.emoji + ' ' + fmt.esc(r.nom) + '</td>' +
+          '<td>' + liste.length + '</td>' +
+          '<td>' + fmt.prix(moyenne) + '</td>' +
+          '<td>' + promos + '</td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
+
+    return html;
+  }
+
+  function statCarte(valeur, libelle, icone) {
+    return '<div class="stat-carte">' +
+      '<div style="font-size:19px">' + icone + '</div>' +
+      '<div class="stat-valeur">' + fmt.esc(String(valeur)) + '</div>' +
+      '<div class="stat-libelle">' + fmt.esc(libelle) + '</div></div>';
+  }
+
+  /* ---------------- Produits ---------------- */
+  var filtreProduits = { q: '', rayon: '' };
+
+  function vueProduits() {
+    var liste = S.filtrer({ q: filtreProduits.q, rayon: filtreProduits.rayon, tri: 'nouveautes' });
+
+    return '<div class="rangee" style="margin-bottom:14px">' +
+      '<h1 style="font-size:21px">Produits <small class="texte-faible" style="font-weight:500">(' + liste.length + ')</small></h1>' +
+      '<button class="btn btn--principal pousse" id="btn-nouveau-produit">+ Nouveau produit</button>' +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<div class="champ-ligne champ-ligne--2" style="margin-bottom:0">' +
+      '<div class="champ" style="margin-bottom:0">' +
+      '<input class="champ-saisie" type="search" id="admin-recherche" placeholder="Rechercher un produit…" value="' + fmt.esc(filtreProduits.q) + '">' +
+      '</div>' +
+      '<div class="champ" style="margin-bottom:0">' +
+      '<select class="champ-select" id="admin-filtre-rayon">' +
+      '<option value="">Tous les rayons</option>' +
+      PERKIS.rayons.map(function (r) {
+        return '<option value="' + r.id + '"' + (filtreProduits.rayon === r.id ? ' selected' : '') + '>' +
+          r.emoji + ' ' + fmt.esc(r.nom) + '</option>';
+      }).join('') +
+      '</select></div></div></div>' +
+
+      (liste.length
+        ? '<div class="bloc-formulaire"><div class="tableau-defile"><table class="tableau"><thead><tr>' +
+          '<th></th><th>Nom</th><th>Rayon</th><th>Prix</th><th>Stock</th><th>Actions</th>' +
+          '</tr></thead><tbody>' +
+          liste.slice(0, 200).map(ligneProduit).join('') +
+          '</tbody></table></div>' +
+          (liste.length > 200 ? '<p class="texte-faible" style="margin-top:10px">200 premiers résultats affichés — affinez la recherche.</p>' : '') +
+          '</div>'
+        : '<div class="bloc-formulaire texte-centre"><p class="texte-faible">Aucun produit ne correspond.</p></div>');
+  }
+
+  function ligneProduit(p) {
+    return '<tr>' +
+      '<td><img class="tableau-vignette" src="' + fmt.esc(media.visuel(p)) + '" alt="" loading="lazy"></td>' +
+      '<td><div class="gras">' + fmt.esc(fmt.tronquer(p.nom, 40)) + '</div>' +
+      '<div class="texte-faible">' + fmt.esc(p.marque) + '</div></td>' +
+      '<td class="texte-faible">' + fmt.esc(p.rayonNom) + '<br><span style="font-size:11px">' + fmt.esc(p.sousCategorieNom) + '</span></td>' +
+      '<td><div class="gras">' + fmt.prix(p.prix) + '</div>' +
+      (p.prixBarre > p.prix ? '<div class="texte-faible" style="text-decoration:line-through">' + fmt.prix(p.prixBarre) + '</div>' : '') + '</td>' +
+      '<td>' + (p.stock <= 0
+        ? '<span class="badge badge--rupture">0</span>'
+        : (p.stock <= 5 ? '<span class="badge badge--stock">' + p.stock + '</span>' : p.stock)) + '</td>' +
+      '<td><div class="rangee" style="gap:4px;flex-wrap:nowrap">' +
+      '<button class="btn btn--contour btn--sm" data-editer="' + fmt.esc(p.id) + '">Modifier</button>' +
+      '<button class="btn btn--fantome btn--sm" style="color:var(--danger)" data-supprimer="' + fmt.esc(p.id) + '">Suppr.</button>' +
+      '</div></td>' +
+      '</tr>';
+  }
+
+  function brancherProduits() {
+    var recherche = document.getElementById('admin-recherche');
+    if (recherche) {
+      recherche.addEventListener('input', fmt.debounce(function () {
+        filtreProduits.q = recherche.value;
+        rendre();
+        var champ = document.getElementById('admin-recherche');
+        if (champ) { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }
+      }, 300));
+    }
+
+    var selectRayon = document.getElementById('admin-filtre-rayon');
+    if (selectRayon) {
+      selectRayon.addEventListener('change', function () {
+        filtreProduits.rayon = selectRayon.value;
+        rendre();
+      });
+    }
+
+    var btnNouveau = document.getElementById('btn-nouveau-produit');
+    if (btnNouveau) btnNouveau.addEventListener('click', function () { ouvrirModaleProduit(null); });
+
+    document.querySelectorAll('[data-editer]').forEach(function (btn) {
+      btn.addEventListener('click', function () { ouvrirModaleProduit(btn.dataset.editer); });
+    });
+
+    document.querySelectorAll('[data-supprimer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = S.produit(btn.dataset.supprimer);
+        if (!p) return;
+        if (!confirm('Supprimer « ' + p.nom + ' » de la boutique ?')) return;
+        S.supprimerProduit(p.id);
+        ui.notif('Produit supprimé.', 'succes');
+        rendre();
+      });
+    });
+  }
+
+  /* ---------------- Modale produit ---------------- */
+  function ouvrirModaleProduit(id) {
+    var p = id ? S.produit(id) : null;
+    produitEnEdition = p;
+    imagesEnEdition = p && p.images ? p.images.slice() : [];
+
+    document.getElementById('modale-titre').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
+    document.getElementById('modale-corps').innerHTML = formulaireProduit(p);
+    document.getElementById('modale-produit').classList.add('est-ouverte');
+    document.body.style.overflow = 'hidden';
+
+    brancherFormulaireProduit();
+  }
+
+  function fermerModale() {
+    document.getElementById('modale-produit').classList.remove('est-ouverte');
+    document.body.style.overflow = '';
+    produitEnEdition = null;
+    imagesEnEdition = [];
+  }
+
+  function formulaireProduit(p) {
+    p = p || {};
+    var rayonChoisi = p.rayon || PERKIS.rayons[0].id;
+    var rayon = S.rayon(rayonChoisi) || PERKIS.rayons[0];
+
+    return '<div class="champ">' +
+      '<label class="champ-label" for="f-nom">Nom du produit <span class="requis">*</span></label>' +
+      '<input class="champ-saisie" id="f-nom" value="' + fmt.esc(p.nom || '') + '" placeholder="Ex : Robe wax cintrée">' +
+      '</div>' +
+
+      '<div class="champ-ligne champ-ligne--2">' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-rayon">Rayon</label>' +
+      '<select class="champ-select" id="f-rayon">' +
+      PERKIS.rayons.map(function (r) {
+        return '<option value="' + r.id + '"' + (r.id === rayonChoisi ? ' selected' : '') + '>' +
+          r.emoji + ' ' + fmt.esc(r.nom) + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-souscat">Sous-catégorie</label>' +
+      '<select class="champ-select" id="f-souscat">' +
+      rayon.sousCategories.map(function (sc) {
+        return '<option value="' + sc.id + '"' + (sc.id === p.sousCategorie ? ' selected' : '') + '>' +
+          fmt.esc(sc.nom) + '</option>';
+      }).join('') + '</select></div>' +
+      '</div>' +
+
+      '<div class="champ-ligne champ-ligne--2">' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-prix">Prix de vente (FCFA) <span class="requis">*</span></label>' +
+      '<input class="champ-saisie" type="number" id="f-prix" min="0" step="100" value="' + (p.prix || '') + '">' +
+      '</div>' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-prix-barre">Prix barré (facultatif)</label>' +
+      '<input class="champ-saisie" type="number" id="f-prix-barre" min="0" step="100" value="' + (p.prixBarre || '') + '">' +
+      '<div class="champ-aide">Laissez vide s\'il n\'y a pas de promotion.</div>' +
+      '</div></div>' +
+
+      '<div class="champ-ligne champ-ligne--2">' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-stock">Stock disponible</label>' +
+      '<input class="champ-saisie" type="number" id="f-stock" min="0" value="' + (p.stock != null ? p.stock : 10) + '">' +
+      '</div>' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-marque">Marque / fournisseur</label>' +
+      '<input class="champ-saisie" id="f-marque" value="' + fmt.esc(p.marque || '') + '" placeholder="Ex : Atelier Cotonou">' +
+      '</div></div>' +
+
+      '<div class="champ-ligne champ-ligne--2">' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-tailles">Tailles (séparées par des virgules)</label>' +
+      '<input class="champ-saisie" id="f-tailles" value="' + fmt.esc((p.tailles || []).join(', ')) + '" placeholder="S, M, L, XL">' +
+      '</div>' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-couleurs">Couleurs (séparées par des virgules)</label>' +
+      '<input class="champ-saisie" id="f-couleurs" value="' + fmt.esc((p.couleurs || []).join(', ')) + '" placeholder="Noir, Blanc, Rouge">' +
+      '</div></div>' +
+
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-description">Description</label>' +
+      '<textarea class="champ-zone" id="f-description" placeholder="Décrivez l\'article : matière, usage, atouts…">' +
+      fmt.esc(p.description || '') + '</textarea>' +
+      '</div>' +
+
+      '<div class="champ-ligne champ-ligne--2">' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-emoji">Pictogramme</label>' +
+      '<input class="champ-saisie" id="f-emoji" value="' + fmt.esc(p.emoji || '🛍️') + '" maxlength="4">' +
+      '<div class="champ-aide">Utilisé pour le visuel si aucune photo.</div>' +
+      '</div>' +
+      '<div class="champ">' +
+      '<label class="champ-label" for="f-tags">Mots-clés (recherche)</label>' +
+      '<input class="champ-saisie" id="f-tags" value="' + fmt.esc((p.tags || []).join(', ')) + '" placeholder="wax, cérémonie">' +
+      '</div></div>' +
+
+      '<div class="champ">' +
+      '<label class="champ-label">Photos du produit</label>' +
+      '<input class="champ-saisie" type="file" id="f-photos" accept="image/*" multiple>' +
+      '<div class="champ-aide">Les photos sont réduites automatiquement. Sans photo, un visuel coloré est généré.</div>' +
+      '<div class="apercu-images" id="apercu-images"></div>' +
+      '</div>' +
+
+      '<div class="rangee">' +
+      '<label class="filtre-option"><input type="checkbox" id="f-nouveau"' + (p.nouveau ? ' checked' : '') + '><span>✨ Marquer comme nouveauté</span></label>' +
+      '</div>';
+  }
+
+  function brancherFormulaireProduit() {
+    /* Sous-catégories dépendantes du rayon */
+    var selectRayon = document.getElementById('f-rayon');
+    var selectSousCat = document.getElementById('f-souscat');
+    if (selectRayon) {
+      selectRayon.addEventListener('change', function () {
+        var r = S.rayon(selectRayon.value);
+        selectSousCat.innerHTML = r.sousCategories.map(function (sc) {
+          return '<option value="' + sc.id + '">' + fmt.esc(sc.nom) + '</option>';
+        }).join('');
+      });
+    }
+
+    /* Photos */
+    var champPhotos = document.getElementById('f-photos');
+    if (champPhotos) {
+      champPhotos.addEventListener('change', function () {
+        Array.from(champPhotos.files || []).slice(0, 5).forEach(function (fichier) {
+          reduireImage(fichier, function (dataUri) {
+            imagesEnEdition.push(dataUri);
+            rendreApercuImages();
+          });
+        });
+        champPhotos.value = '';
+      });
+    }
+    rendreApercuImages();
+  }
+
+  function rendreApercuImages() {
+    var zone = document.getElementById('apercu-images');
+    if (!zone) return;
+    zone.innerHTML = imagesEnEdition.map(function (src, i) {
+      return '<div class="apercu-image"><img src="' + fmt.esc(src) + '" alt="Photo ' + (i + 1) + '">' +
+        '<button type="button" data-retirer-image="' + i + '" aria-label="Retirer">✕</button></div>';
+    }).join('');
+
+    zone.querySelectorAll('[data-retirer-image]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        imagesEnEdition.splice(parseInt(btn.dataset.retirerImage, 10), 1);
+        rendreApercuImages();
+      });
+    });
+  }
+
+  /* Réduit une photo à 800 px de côté pour tenir dans le stockage local. */
+  function reduireImage(fichier, callback) {
+    var lecteur = new FileReader();
+    lecteur.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 800;
+        var largeur = img.width, hauteur = img.height;
+        if (largeur > max || hauteur > max) {
+          if (largeur > hauteur) { hauteur = Math.round(hauteur * max / largeur); largeur = max; }
+          else { largeur = Math.round(largeur * max / hauteur); hauteur = max; }
+        }
+        var toile = document.createElement('canvas');
+        toile.width = largeur;
+        toile.height = hauteur;
+        toile.getContext('2d').drawImage(img, 0, 0, largeur, hauteur);
+        callback(toile.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () { ui.notif('Image illisible.', 'erreur'); };
+      img.src = e.target.result;
+    };
+    lecteur.readAsDataURL(fichier);
+  }
+
+  function enregistrerProduit() {
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    var nom = val('f-nom');
+    var prix = parseInt(val('f-prix'), 10);
+
+    if (nom.length < 3) { ui.notif('Indiquez un nom de produit.', 'erreur'); return; }
+    if (!prix || prix <= 0) { ui.notif('Indiquez un prix de vente valide.', 'erreur'); return; }
+
+    var rayonId = val('f-rayon');
+    var rayon = S.rayon(rayonId);
+    var sousCatId = val('f-souscat');
+    var sousCat = rayon.sousCategories.find(function (sc) { return sc.id === sousCatId; }) || rayon.sousCategories[0];
+    var prixBarre = parseInt(val('f-prix-barre'), 10) || 0;
+
+    function liste(id) {
+      return val(id).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    var donnees = {
+      nom: nom,
+      rayon: rayonId,
+      rayonNom: rayon.nom,
+      sousCategorie: sousCat.id,
+      sousCategorieNom: sousCat.nom,
+      prix: prix,
+      prixBarre: prixBarre,
+      promo: prixBarre > prix,
+      stock: parseInt(val('f-stock'), 10) || 0,
+      marque: val('f-marque') || S.config().nom,
+      tailles: liste('f-tailles'),
+      couleurs: liste('f-couleurs'),
+      tags: liste('f-tags'),
+      description: val('f-description') || nom + ' — disponible chez ' + S.config().nom + '.',
+      emoji: val('f-emoji') || '🛍️',
+      images: imagesEnEdition.slice(),
+      nouveau: document.getElementById('f-nouveau').checked
+    };
+
+    if (produitEnEdition) {
+      S.modifierProduit(produitEnEdition.id, donnees);
+      ui.notif('Produit mis à jour.', 'succes');
+    } else {
+      S.ajouterProduit(Object.assign({
+        note: 5, avis: 0, ventes: 0,
+        details: ['Article sélectionné par ' + S.config().nom, 'Vérifié avant expédition'],
+        ajoute: new Date().toISOString()
+      }, donnees));
+      ui.notif('Produit ajouté à la boutique.', 'succes');
+    }
+
+    fermerModale();
+    rendre();
+  }
+
+  /* ---------------- Commandes ---------------- */
+  var STATUTS = [
+    { id: 'attente', nom: 'En attente' },
+    { id: 'confirmee', nom: 'Confirmée' },
+    { id: 'expediee', nom: 'En livraison' },
+    { id: 'livree', nom: 'Livrée' },
+    { id: 'annulee', nom: 'Annulée' }
+  ];
+
+  function vueCommandes() {
+    var commandes = S.commandes();
+
+    if (!commandes.length) {
+      return '<h1 style="font-size:21px;margin-bottom:16px">Commandes</h1>' +
+        '<div class="avis-info">ℹ️ Les commandes affichées ici sont celles passées <b>depuis cet appareil</b>. ' +
+        'Les commandes de vos clients arrivent sur votre <b>WhatsApp</b> : ' +
+        'c\'est là que vous les recevez et les confirmez.</div>' +
+        '<div class="bloc-formulaire texte-centre"><p class="texte-faible">Aucune commande enregistrée.</p></div>';
+    }
+
+    return '<h1 style="font-size:21px;margin-bottom:16px">Commandes <small class="texte-faible" style="font-weight:500">(' + commandes.length + ')</small></h1>' +
+      '<div class="avis-info">ℹ️ Les commandes de vos clients vous parviennent par <b>WhatsApp</b>. ' +
+      'Cette liste sert au suivi des commandes enregistrées sur cet appareil.</div>' +
+      commandes.map(function (c) {
+        return '<div class="bloc-formulaire">' +
+          '<div class="rangee" style="margin-bottom:10px">' +
+          '<div><div class="gras" style="font-size:15px">' + fmt.esc(c.reference) + '</div>' +
+          '<div class="texte-faible">' + fmt.dateHeure(c.date) + '</div></div>' +
+          '<div class="pousse rangee" style="gap:8px">' +
+          '<select class="champ-select" style="width:auto;padding:6px 30px 6px 10px;font-size:13px" data-statut="' + fmt.esc(c.reference) + '">' +
+          STATUTS.map(function (s) {
+            return '<option value="' + s.id + '"' + (c.statut === s.id ? ' selected' : '') + '>' + s.nom + '</option>';
+          }).join('') +
+          '</select>' +
+          '<a class="btn btn--whatsapp btn--sm" target="_blank" rel="noopener" href="' +
+          fmt.esc(lienClientWhatsApp(c)) + '">💬 Client</a>' +
+          '</div></div>' +
+
+          '<div class="tableau-defile"><table class="tableau"><tbody>' +
+          c.articles.map(function (a) {
+            return '<tr><td>' + fmt.esc(a.nom) +
+              (a.taille ? ' <span class="texte-faible">(' + fmt.esc(a.taille) + ')</span>' : '') +
+              '</td><td style="text-align:right">× ' + a.qte + '</td>' +
+              '<td style="text-align:right" class="gras">' + fmt.prix(a.prix * a.qte) + '</td></tr>';
+          }).join('') +
+          '<tr><td class="gras">Livraison</td><td></td><td style="text-align:right">' +
+          (c.livraison === 0 ? 'Offerte' : fmt.prix(c.livraison)) + '</td></tr>' +
+          '<tr><td class="gras">TOTAL</td><td></td><td style="text-align:right" class="gras">' + fmt.prix(c.total) + '</td></tr>' +
+          '</tbody></table></div>' +
+
+          '<div class="produit-infos" style="margin-top:12px">' +
+          '<div class="produit-info"><div><b>Client</b><span>' + fmt.esc(c.client.nom) + ' — ' + fmt.esc(c.client.telephone) + '</span></div></div>' +
+          '<div class="produit-info"><div><b>Livraison</b><span>' + fmt.esc(c.client.ville) +
+          (c.client.quartier ? ', ' + fmt.esc(c.client.quartier) : '') + ' — ' + fmt.esc(c.client.repere) + '</span></div></div>' +
+          '<div class="produit-info"><div><b>Paiement</b><span>' + fmt.esc(c.paiement.nom) + ' — ' + fmt.esc(c.paiement.statut) + '</span></div></div>' +
+          (c.client.note ? '<div class="produit-info"><div><b>Note du client</b><span>' + fmt.esc(c.client.note) + '</span></div></div>' : '') +
+          '</div></div>';
+      }).join('');
+  }
+
+  function lienClientWhatsApp(c) {
+    var numero = fmt.telephoneInternational(c.client.whatsapp || c.client.telephone);
+    var message = 'Bonjour ' + c.client.nom.split(' ')[0] + ', ici ' + S.config().nom + '. ' +
+      'Votre commande ' + c.reference + ' (' + fmt.prix(c.total) + ') est bien reçue. ';
+    return 'https://wa.me/' + encodeURIComponent(numero) + '?text=' + encodeURIComponent(message);
+  }
+
+  function brancherCommandes() {
+    document.querySelectorAll('[data-statut]').forEach(function (select) {
+      select.addEventListener('change', function () {
+        S.majStatutCommande(select.dataset.statut, select.value);
+        ui.notif('Statut mis à jour.', 'succes');
+        rendre();
+      });
+    });
+  }
+
+  /* ---------------- Paramètres ---------------- */
+  function vueParametres() {
+    var cfg = S.config();
+
+    return '<h1 style="font-size:21px;margin-bottom:16px">Paramètres</h1>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">🏪 Identité de la boutique</h2>' +
+      champTexte('p-nom', 'Nom de la boutique', cfg.nom) +
+      champTexte('p-slogan', 'Slogan', cfg.slogan) +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">📞 Contact</h2>' +
+      '<div class="avis-attention">Le numéro WhatsApp est <b>indispensable</b> : c\'est lui qui reçoit ' +
+      'toutes les commandes. Format international sans « + » ni espaces — pour le Bénin, ' +
+      'commencez par <b>229</b> (exemple : 2290197000000).</div>' +
+      champTexte('p-whatsapp', 'Numéro WhatsApp (avec indicatif)', cfg.whatsapp) +
+      champTexte('p-telephone', 'Téléphone affiché', cfg.telephone) +
+      champTexte('p-email', 'E-mail', cfg.email) +
+      champTexte('p-adresse', 'Adresse', cfg.adresse) +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">📱 Numéros Mobile Money</h2>' +
+      '<p class="texte-faible" style="margin-bottom:12px">Ces numéros s\'affichent au client au moment du paiement.</p>' +
+      champTexte('p-momo', 'Numéro MTN MoMo', cfg.paiement.momo.numero) +
+      champTexte('p-moov', 'Numéro Moov Money', cfg.paiement.moov.numero) +
+      champTexte('p-celtiis', 'Numéro Celtiis Cash', cfg.paiement.celtiis.numero) +
+      champTexte('p-titulaire', 'Nom du titulaire des comptes', cfg.paiement.momo.titulaire) +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">🔒 Paiement en ligne</h2>' +
+      '<div class="avis-info">Pour encaisser automatiquement (Mobile Money + carte), ouvrez un compte ' +
+      'marchand chez <b>KkiaPay</b> ou <b>FedaPay</b> et collez ici votre <b>clé publique</b>. ' +
+      'Ne collez jamais une clé privée : ce site est public.</div>' +
+      '<label class="filtre-option"><input type="checkbox" id="p-kkiapay-actif"' + (cfg.paiement.kkiapay.actif ? ' checked' : '') + '>' +
+      '<span>Activer KkiaPay</span></label>' +
+      champTexte('p-kkiapay-cle', 'Clé publique KkiaPay', cfg.paiement.kkiapay.clePublique) +
+      '<label class="filtre-option"><input type="checkbox" id="p-kkiapay-sandbox"' + (cfg.paiement.kkiapay.sandbox ? ' checked' : '') + '>' +
+      '<span>Mode test (sandbox)</span></label>' +
+      '<hr style="border:none;border-top:1px solid var(--bordure);margin:14px 0">' +
+      '<label class="filtre-option"><input type="checkbox" id="p-fedapay-actif"' + (cfg.paiement.fedapay.actif ? ' checked' : '') + '>' +
+      '<span>Activer FedaPay</span></label>' +
+      champTexte('p-fedapay-cle', 'Clé publique FedaPay', cfg.paiement.fedapay.clePublique) +
+      '<label class="filtre-option"><input type="checkbox" id="p-fedapay-sandbox"' + (cfg.paiement.fedapay.sandbox ? ' checked' : '') + '>' +
+      '<span>Mode test (sandbox)</span></label>' +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">🚚 Frais de livraison</h2>' +
+      '<div class="tableau-defile"><table class="tableau"><thead><tr>' +
+      '<th>Zone</th><th>Frais (FCFA)</th><th>Gratuit dès</th>' +
+      '</tr></thead><tbody>' +
+      cfg.livraison.zones.map(function (z, i) {
+        return '<tr><td>' + fmt.esc(z.nom) + '</td>' +
+          '<td><input class="champ-saisie" type="number" min="0" step="100" style="padding:6px 8px;width:110px" ' +
+          'data-zone-frais="' + i + '" value="' + z.frais + '"></td>' +
+          '<td><input class="champ-saisie" type="number" min="0" step="1000" style="padding:6px 8px;width:120px" ' +
+          'data-zone-seuil="' + i + '" value="' + (z.seuilGratuit != null ? z.seuilGratuit : '') + '" placeholder="jamais"></td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">📢 Accueil</h2>' +
+      champTexte('p-banniere-titre', 'Titre de la bannière', cfg.banniere.titre) +
+      champTexte('p-banniere-soustitre', 'Sous-titre', cfg.banniere.sousTitre) +
+      champTexte('p-annonce', 'Bandeau d\'annonce défilant', cfg.annonce.texte) +
+      '</div>' +
+
+      '<button class="btn btn--principal btn--lg" id="btn-enregistrer-parametres">Enregistrer les paramètres</button> ' +
+      '<button class="btn btn--fantome" id="btn-reinit-parametres" style="color:var(--danger)">Rétablir les valeurs par défaut</button>';
+  }
+
+  function champTexte(id, libelle, valeur) {
+    return '<div class="champ">' +
+      '<label class="champ-label" for="' + id + '">' + fmt.esc(libelle) + '</label>' +
+      '<input class="champ-saisie" id="' + id + '" value="' + fmt.esc(valeur || '') + '">' +
+      '</div>';
+  }
+
+  function brancherParametres() {
+    var btn = document.getElementById('btn-enregistrer-parametres');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        function val(id) {
+          var el = document.getElementById(id);
+          return el ? el.value.trim() : '';
+        }
+        function coche(id) {
+          var el = document.getElementById(id);
+          return el ? el.checked : false;
+        }
+
+        var zones = S.config().livraison.zones.map(function (z, i) {
+          var frais = document.querySelector('[data-zone-frais="' + i + '"]');
+          var seuil = document.querySelector('[data-zone-seuil="' + i + '"]');
+          return Object.assign({}, z, {
+            frais: frais ? (parseInt(frais.value, 10) || 0) : z.frais,
+            seuilGratuit: seuil && seuil.value !== '' ? parseInt(seuil.value, 10) : null
+          });
+        });
+
+        var titulaire = val('p-titulaire');
+
+        S.majConfig({
+          nom: val('p-nom'),
+          slogan: val('p-slogan'),
+          whatsapp: val('p-whatsapp').replace(/\D/g, ''),
+          telephone: val('p-telephone'),
+          email: val('p-email'),
+          adresse: val('p-adresse'),
+          livraison: { zones: zones },
+          paiement: {
+            momo: { numero: val('p-momo'), titulaire: titulaire },
+            moov: { numero: val('p-moov'), titulaire: titulaire },
+            celtiis: { numero: val('p-celtiis'), titulaire: titulaire },
+            kkiapay: {
+              actif: coche('p-kkiapay-actif'),
+              clePublique: val('p-kkiapay-cle'),
+              sandbox: coche('p-kkiapay-sandbox')
+            },
+            fedapay: {
+              actif: coche('p-fedapay-actif'),
+              clePublique: val('p-fedapay-cle'),
+              sandbox: coche('p-fedapay-sandbox')
+            }
+          },
+          banniere: { titre: val('p-banniere-titre'), sousTitre: val('p-banniere-soustitre') },
+          annonce: { texte: val('p-annonce') }
+        });
+
+        ui.notif('Paramètres enregistrés.', 'succes');
+        rendre();
+      });
+    }
+
+    var reinit = document.getElementById('btn-reinit-parametres');
+    if (reinit) {
+      reinit.addEventListener('click', function () {
+        if (!confirm('Rétablir tous les paramètres par défaut ? Vos produits ne sont pas touchés.')) return;
+        S.reinitialiserConfig();
+        ui.notif('Paramètres rétablis.', 'succes');
+        rendre();
+      });
+    }
+  }
+
+  /* ---------------- Sauvegarde et publication ---------------- */
+  function vueSauvegarde() {
+    var produits = S.produits();
+
+    return '<h1 style="font-size:21px;margin-bottom:16px">Sauvegarde et publication</h1>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">🚀 Publier le catalogue</h2>' +
+      '<div class="avis-attention">' +
+      '<b>À lire une fois.</b> Vos modifications (produits, paramètres) sont enregistrées ' +
+      '<b>sur cet appareil uniquement</b>. Pour que vos clients les voient, il faut publier :' +
+      '</div>' +
+      '<ol style="font-size:14px;padding-left:20px;line-height:1.8">' +
+      '<li>Cliquez sur <b>Télécharger le fichier de publication</b> ci-dessous.</li>' +
+      '<li>Le fichier <code>catalogue-perso.js</code> est enregistré sur votre appareil.</li>' +
+      '<li>Remplacez par ce fichier celui qui se trouve dans <code>perkis-shop/assets/js/</code> ' +
+      'de votre site, puis remettez le site en ligne.</li>' +
+      '</ol>' +
+      '<p class="texte-faible">Catalogue actuel : <b>' + produits.length + ' produits</b>.</p>' +
+      '<button class="btn btn--principal btn--lg" id="btn-publier">📤 Télécharger le fichier de publication</button>' +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">💾 Sauvegarde complète</h2>' +
+      '<p style="font-size:14px">Enregistrez une copie de tout (produits, paramètres, commandes) ' +
+      'pour la restaurer sur un autre téléphone ou après un changement d\'appareil.</p>' +
+      '<div class="rangee" style="margin-top:12px">' +
+      '<button class="btn btn--contour" id="btn-exporter">⬇️ Exporter la sauvegarde</button>' +
+      '<label class="btn btn--contour" style="cursor:pointer">⬆️ Importer une sauvegarde' +
+      '<input type="file" id="f-import" accept="application/json,.json" hidden></label>' +
+      '</div></div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">♻️ Remise à zéro</h2>' +
+      '<p style="font-size:14px">Supprime vos ajouts et modifications de produits sur cet appareil ' +
+      'et rétablit le catalogue livré avec le site.</p>' +
+      '<button class="btn btn--danger" style="margin-top:10px" id="btn-restaurer">Réinitialiser le catalogue</button>' +
+      '</div>' +
+
+      '<div class="bloc-formulaire">' +
+      '<h2 class="bloc-titre">🔑 Code d\'accès</h2>' +
+      '<p style="font-size:14px">Changez le code qui protège cet espace de gestion.</p>' +
+      '<div class="champ-ligne champ-ligne--2" style="margin-top:10px">' +
+      '<div class="champ"><label class="champ-label" for="p-code-actuel">Code actuel</label>' +
+      '<input class="champ-saisie" type="password" id="p-code-actuel"></div>' +
+      '<div class="champ"><label class="champ-label" for="p-code-nouveau">Nouveau code</label>' +
+      '<input class="champ-saisie" type="password" id="p-code-nouveau"></div>' +
+      '</div>' +
+      '<button class="btn btn--contour" id="btn-changer-code">Changer le code</button>' +
+      '</div>';
+  }
+
+  function brancherSauvegarde() {
+    var publier = document.getElementById('btn-publier');
+    if (publier) publier.addEventListener('click', genererFichierPublication);
+
+    var exporter = document.getElementById('btn-exporter');
+    if (exporter) {
+      exporter.addEventListener('click', function () {
+        var donnees = S.exporterDonnees();
+        telecharger('sauvegarde-perkis-' + new Date().toISOString().slice(0, 10) + '.json',
+          JSON.stringify(donnees, null, 2), 'application/json');
+        ui.notif('Sauvegarde téléchargée.', 'succes');
+      });
+    }
+
+    var importer = document.getElementById('f-import');
+    if (importer) {
+      importer.addEventListener('change', function () {
+        var fichier = importer.files && importer.files[0];
+        if (!fichier) return;
+        var lecteur = new FileReader();
+        lecteur.onload = function (e) {
+          try {
+            var donnees = JSON.parse(e.target.result);
+            if (!confirm('Remplacer les produits et paramètres de cet appareil par ceux de la sauvegarde ?')) return;
+            S.importerDonnees(donnees, { avecCommandes: confirm('Importer aussi l\'historique des commandes ?') });
+            ui.notif('Sauvegarde restaurée.', 'succes');
+            rendre();
+          } catch (err) {
+            ui.notif('Fichier illisible : ' + err.message, 'erreur');
+          }
+        };
+        lecteur.readAsText(fichier);
+      });
+    }
+
+    var restaurer = document.getElementById('btn-restaurer');
+    if (restaurer) {
+      restaurer.addEventListener('click', function () {
+        if (!confirm('Supprimer tous vos ajouts et modifications de produits sur cet appareil ?')) return;
+        S.restaurerCatalogue();
+        ui.notif('Catalogue réinitialisé.', 'succes');
+        rendre();
+      });
+    }
+
+    var changerCode = document.getElementById('btn-changer-code');
+    if (changerCode) {
+      changerCode.addEventListener('click', function () {
+        var actuel = document.getElementById('p-code-actuel').value;
+        var nouveau = document.getElementById('p-code-nouveau').value;
+        if (empreinte(actuel) !== codeEnregistre()) { ui.notif('Code actuel incorrect.', 'erreur'); return; }
+        if (nouveau.length < 6) { ui.notif('Le nouveau code doit faire 6 caractères minimum.', 'erreur'); return; }
+        localStorage.setItem(CLE_CODE, empreinte(nouveau));
+        ui.notif('Code d\'accès modifié.', 'succes');
+        document.getElementById('p-code-actuel').value = '';
+        document.getElementById('p-code-nouveau').value = '';
+      });
+    }
+  }
+
+  /* Fabrique le fichier catalogue-perso.js prêt à mettre en ligne. */
+  function genererFichierPublication() {
+    var produits = S.produits();
+    var cfg = S.config();
+
+    // On ne publie que les réglages utiles au site, jamais le code d'accès.
+    var configPubliee = {
+      nom: cfg.nom,
+      slogan: cfg.slogan,
+      whatsapp: cfg.whatsapp,
+      telephone: cfg.telephone,
+      email: cfg.email,
+      adresse: cfg.adresse,
+      livraison: cfg.livraison,
+      paiement: cfg.paiement,
+      banniere: cfg.banniere,
+      annonce: cfg.annonce,
+      commande: cfg.commande
+    };
+
+    var contenu =
+      '/* ============================================================\n' +
+      '   Perkis Shop — Catalogue publié\n' +
+      '   Généré depuis le back-office le ' + fmt.dateHeure(new Date()) + '\n' +
+      '   ' + produits.length + ' produits\n' +
+      '   ------------------------------------------------------------\n' +
+      '   Déposez ce fichier dans perkis-shop/assets/js/ en remplaçant\n' +
+      '   celui qui s\'y trouve, puis remettez le site en ligne.\n' +
+      '   ============================================================ */\n\n' +
+      'window.PERKIS = window.PERKIS || {};\n\n' +
+      'PERKIS.cataloguePublie = ' +
+      JSON.stringify({
+        date: new Date().toISOString(),
+        config: configPubliee,
+        produits: produits
+      }, null, 2) + ';\n';
+
+    telecharger('catalogue-perso.js', contenu, 'application/javascript');
+
+    var poids = Math.round(contenu.length / 1024);
+    ui.notif('Fichier de publication téléchargé (' + poids + ' Ko).', 'succes');
+
+    if (poids > 3000) {
+      alert('Attention : le fichier fait ' + poids + ' Ko à cause des photos intégrées.\n\n' +
+        'Au-delà de quelques mégaoctets, le site devient lent sur mobile. ' +
+        'Pensez à héberger vos photos ailleurs et à coller leur adresse, ' +
+        'ou à réduire leur nombre.');
+    }
+  }
+
+  function telecharger(nomFichier, contenu, type) {
+    var blob = new Blob([contenu], { type: type + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var lien = document.createElement('a');
+    lien.href = url;
+    lien.download = nomFichier;
+    document.body.appendChild(lien);
+    lien.click();
+    document.body.removeChild(lien);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* =========================================================
+     Branchements généraux
+     ========================================================= */
+  document.getElementById('btn-connexion').addEventListener('click', tenterConnexion);
+  document.getElementById('code-acces').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') tenterConnexion();
+  });
+
+  document.getElementById('btn-deconnexion').addEventListener('click', function () {
+    sessionStorage.removeItem(CLE_SESSION);
+    location.reload();
+  });
+
+  document.getElementById('admin-onglets').addEventListener('click', function (e) {
+    var btn = e.target.closest('.admin-onglet');
+    if (!btn) return;
+    document.querySelectorAll('.admin-onglet').forEach(function (o) { o.classList.remove('est-actif'); });
+    btn.classList.add('est-actif');
+    ongletActif = btn.dataset.onglet;
+    rendre();
+  });
+
+  document.querySelectorAll('[data-fermer-modale]').forEach(function (btn) {
+    btn.addEventListener('click', fermerModale);
+  });
+
+  document.getElementById('modale-produit').addEventListener('click', function (e) {
+    if (e.target === this) fermerModale();
+  });
+
+  document.getElementById('btn-enregistrer-produit').addEventListener('click', enregistrerProduit);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') fermerModale();
+  });
+
+  ui.appliquerTheme();
+  initConnexion();
+})();
+</script>
+
+</body>
+</html>

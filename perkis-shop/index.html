@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perkis Shop — Boutique en ligne au Bénin</title>
+
+<meta name="description" content="Perkis Shop : mode femme et homme, vêtements enfants, jouets, maison, beauté, électronique et produits locaux. Livraison partout au Bénin, paiement Mobile Money ou à la livraison.">
+<meta name="theme-color" content="#0e7a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Perkis Shop">
+
+<!-- Partage sur les réseaux et WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Perkis Shop — Boutique en ligne au Bénin">
+<meta property="og:description" content="Mode, enfants, jouets, maison, beauté, électronique. Livraison partout au Bénin, paiement Mobile Money ou à la livraison.">
+<meta property="og:locale" content="fr_BJ">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e7a5a'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230e7a5a'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/css/perkis.css">
+</head>
+
+<body>
+
+<a class="sr-only" href="#vue">Aller au contenu principal</a>
+
+<!-- En-tête : annonce, logo, recherche, actions, rayons -->
+<header class="entete" id="entete"></header>
+
+<!-- Contenu de la page courante -->
+<main id="vue"></main>
+
+<!-- Pied de page -->
+<footer class="pied" id="pied"></footer>
+
+<!-- Barre de navigation mobile -->
+<nav class="barre-mobile" id="barre-mobile" aria-label="Navigation principale"></nav>
+
+<!-- Contact rapide -->
+<a class="whatsapp-flottant" id="whatsapp-flottant" href="#" target="_blank" rel="noopener"
+   aria-label="Nous écrire sur WhatsApp" title="Nous écrire sur WhatsApp">💬</a>
+
+<!-- Voile commun aux tiroirs -->
+<div class="voile" id="voile" aria-hidden="true"></div>
+
+<!-- Tiroir : menu -->
+<aside class="tiroir tiroir--gauche" id="tiroir-menu" aria-hidden="true" aria-label="Menu">
+  <div class="tiroir-entete">
+    <h2 class="tiroir-titre">Menu</h2>
+    <button class="icone-btn" data-action="fermer-tiroir" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tiroir-corps"></div>
+</aside>
+
+<!-- Tiroir : panier -->
+<aside class="tiroir" id="tiroir-panier" aria-hidden="true" aria-label="Panier">
+  <div class="tiroir-entete">
+    <h2 class="tiroir-titre">🛒 Mon panier</h2>
+    <button class="icone-btn" data-action="fermer-tiroir" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tiroir-corps"></div>
+  <div class="tiroir-pied"></div>
+</aside>
+
+<!-- Tiroir : filtres (mobile) -->
+<aside class="tiroir" id="tiroir-filtres" aria-hidden="true" aria-label="Filtres">
+  <div class="tiroir-entete">
+    <h2 class="tiroir-titre">⚙️ Filtrer</h2>
+    <button class="icone-btn" data-action="fermer-tiroir" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tiroir-corps"></div>
+  <div class="tiroir-pied">
+    <button class="btn btn--principal btn--bloc" data-action="fermer-tiroir">Voir les résultats</button>
+  </div>
+</aside>
+
+<!-- Notifications -->
+<div class="notifs" id="notifs" aria-live="polite" aria-atomic="false"></div>
+
+<!-- Scripts : l'ordre compte (chaque module s'appuie sur les précédents) -->
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/format.js"></script>
+<script src="./assets/js/media.js"></script>
+<script src="./assets/js/catalogue.js"></script>
+<script src="./assets/js/catalogue-perso.js"></script>
+<script src="./assets/js/store.js"></script>
+<script src="./assets/js/ui.js"></script>
+<script src="./assets/js/paiement.js"></script>
+<script src="./assets/js/vues-accueil.js"></script>
+<script src="./assets/js/vues-catalogue.js"></script>
+<script src="./assets/js/vues-produit.js"></script>
+<script src="./assets/js/vues-panier.js"></script>
+<script src="./assets/js/vues-compte.js"></script>
+<script src="./assets/js/app.js"></script>
+
+</body>
+</html>
