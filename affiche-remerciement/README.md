@@ -14,31 +14,48 @@ Signée Pasteur Philippe Kouadio AGO.
 | `affiche.py` | Le programme qui produit l'affiche |
 | `logo-vases-dhonneur.jpg` | Le logo source (Vases d'Honneur — Assemblée Bienveillance Divine) |
 
-## Le logo
+## Le logo, remanié
 
-Le logo est détouré du blanc par calcul, sans masque tracé à la main : un aplat
-posé sur blanc vérifie `C = a·I + (1−a)·1`, donc `1−C = a·(1−I)`. La *direction*
-de l'absorption d'encre ne dépend pas du fondu — c'est elle qui classe chaque
-pixel, antialiasing compris, et sa norme donne l'opacité. Ni frange blanche,
-ni contour dur.
+La mention d'origine du logo — « Assemblée Bienveillance Divine » — est retirée
+**à la source**, et remplacée par *Maison d'honneur de Akouai Santai* composée en
+vectoriel, dans le bleu pétrole de la charte.
 
-Sur fond de papier, **les trois encres de la charte sont conservées telles
-quelles** — or `#C4A33F`, bleu pétrole `#0F3138`, rouge `#7C342C`. Seul le blanc
-est retiré, pour que le grain du fond passe à travers : le logo est incrusté
-*avant* le grain, il reçoit donc la même matière que le reste de la page au lieu
-d'y être collé.
+La coupe n'est pas faite à vue : les bandes d'encre du logo sont nettement
+séparées (le monogramme court de la ligne 29 à la 621, puis les deux lignes de
+texte), et l'on tranche dans le vide qui les sépare, sans entamer le dessin.
+Restait l'accent aigu du « É » d'ASSEMBLÉE, qui remonte au-dessus de la ligne de
+coupe : sous cette hauteur le logo n'a plus d'encre bleue légitime, on l'y retire
+donc par classe d'encre. La nouvelle mention étant vectorielle, elle reste nette
+à n'importe quelle taille d'impression.
 
-Ces mêmes couleurs gouvernent toute l'affiche : le bleu pétrole du logo est
-l'encre du texte et du mot MERCI, son or est celui de la gravure, et son rouge
-revient une seule fois, sur le losange central sous la salutation.
+Le détourage du blanc, lui, se calcule : un aplat posé sur blanc vérifie
+`C = a·I + (1−a)·1`, donc `1−C = a·(1−I)`. La *direction* de l'absorption d'encre
+ne dépend pas du fondu — c'est elle qui classe chaque pixel, antialiasing compris,
+et sa norme donne l'opacité. Ni frange blanche, ni contour dur. Les trois encres
+de la charte sont conservées telles quelles : or `#C4A33F`, bleu pétrole
+`#0F3138`, rouge `#7C342C`.
+
+## Les ornements
+
+Un vocabulaire botanique gravé, entièrement construit — jamais dessiné à vue :
+
+| Élément | Construction |
+|---|---|
+| Feuille | Deux courbes de Bézier symétriques sur une nervure, creusée par un trait clair |
+| Fleur | Cinq pétales sur un cercle, cœur ponctué |
+| Rameau | Tige de Bézier ; **chaque feuille est posée sur la tangente réelle de la tige**, et décroît vers la pointe |
+| Cœur | Six courbes, l'unité valant la demi-hauteur |
+
+Ils apparaissent quatre fois, et pas une de plus : deux rameaux fleuris encadrent
+le MERCI, un cœur rouge tient le centre du séparateur, une fleur ponctue le filet
+de signature, et quatre rinceaux tiennent les angles de la page.
 
 ## Le parti pris
 
 **Une marque, un mot, une lettre.** Le logo occupe seul le haut de la page et ne
 partage ce rang avec rien. Un filet gradué — un repère d'instrument, interrompu et
 agrafé en son centre — le sépare du mot **MERCI**, dont la largeur et la hauteur de
-capitale sont fixées au dixième. Puis la lettre, puis la signature. Aucun autre
-ornement : trois filets, six losanges, deux colonnes de graduations.
+capitale sont fixées au dixième. Puis la lettre, puis la signature. Le décor reste subordonné : il ponctue, il n'occupe pas.
 
 Trois couleurs seulement, toutes tirées du logo — papier blanc, or mat, bleu pétrole.
 
