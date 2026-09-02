@@ -1,4 +1,58 @@
-# Affiche de remerciement — *Lumière Gravée*
+# Remerciements — *Maison d'honneur de Akouai Santai*
+
+Deux pièces, une même identité : une **carte** paysage fleurie (la pièce
+principale) et une **affiche** portrait sobre.
+
+## La carte — `carte.py`
+
+| Fichier | Usage |
+|---|---|
+| `carte-remerciement.pdf` | A4 paysage (297 × 210 mm), vectoriel — **impression** |
+| `carte-remerciement.png` | 300 dpi — archivage |
+| `carte-remerciement-partage.jpg` | 1,6 Mo — **WhatsApp, Facebook, e-mail** |
+
+Bouquet à gauche, « Merci » à l'anglaise, la lettre et la signature à droite.
+Tout est dessiné en vectoriel : il n'y a aucune image de fleur dans le fichier.
+
+### Comment on dessine une rose
+
+Trois constructions ont échoué avant la bonne, et chacune disait pourquoi :
+
+| Construction | Ce qu'on obtient |
+|---|---|
+| Secteurs partant du centre | Une marguerite |
+| Bandes concentriques | Une cible |
+| Bandes effilées aux deux bouts | Des lames |
+| **Spirale d'angle d'or, pétales arrondis** | **Une rose** |
+
+Ce qui fait lire une rose n'est pas le pétale, c'est l'**enroulement** :
+quatorze pétales arrondis qui tournent en resserrant leur rayon, chacun
+recouvrant le précédent, et dont le ton descend sans marche du bord clair au
+cœur. L'angle d'avance est l'angle d'or (137,5°), celui des vraies fleurs :
+il garantit qu'aucun pétale ne vienne se ranger derrière un autre.
+
+Le reste du bouquet suit la même règle — chaque feuille d'un rameau est posée
+sur la **tangente réelle** de la tige, et décroît vers la pointe.
+
+### La composition du texte
+
+La colonne de droite mesure 169 mm et le corps est fixé à 12,4 pt : ce couple
+n'est pas choisi à vue. En simulant l'ajustement automatique pour chaque
+combinaison de hauteur de boîte et de mesure, c'est celui qui donne le plus
+grand corps sans qu'aucune ligne ne retombe en drapeau (pire gouttière de
+justification : 0,246 em).
+
+### Les lavis
+
+Cinq lavis très dilués, posés au pinceau large dans le fond matriciel, puis le
+grain par-dessus : le bouquet vectoriel et le fond partagent ainsi une matière,
+au lieu que l'un soit collé sur l'autre.
+
+---
+
+# L'affiche — `affiche.py`
+
+ — *Lumière Gravée*
 
 **Maison d'honneur de Akouai Santai** · Au lendemain de la fête de migration
 Signée Pasteur Philippe Kouadio AGO.
@@ -70,8 +124,11 @@ le fruit d'une recherche — en simulant l'ajustement pour chaque mesure de 148 
 
 ```bash
 pip install reportlab pillow numpy pymupdf
-python3 affiche.py
+python3 carte.py      # la carte paysage
+python3 affiche.py    # l'affiche portrait
 ```
+
+L'anglaise du « Merci » (Great Vibes, licence OFL) est dans `fonts/`.
 
 Le script recalcule tout : le corps et l'interligne de la lettre s'ajustent
 automatiquement pour remplir exactement la boîte qui leur est réservée, de sorte
