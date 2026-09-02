@@ -51,7 +51,52 @@ reg("BodyBd",    "CrimsonPro-Bold.ttf")
 reg("Voice",     "InstrumentSerif-Italic.ttf")
 reg("Mono",      "GeistMono-Regular.ttf")
 
-# ═══════════════════════════════════════════════════════════ 1. LE FOND
+# ═══════════════════════════════════════════════════════════ 1. LE LOGO
+LOGO = os.path.join(HERE, "logo-vases-dhonneur.jpg")
+LOGO_W, LOGO_TOP = 57.0, 12.2          # mm
+
+# Les trois encres de la charte, et leur équivalent sur fond nuit.
+# L'or est conservé tel quel ; le bleu pétrole, illisible sur sombre, passe en
+# ivoire ; le rouge est avivé juste assez pour tenir sur la nuit.
+LOGO_INKS = (
+    ((0.7697, 0.6407, 0.2482), (0.7697, 0.6407, 0.2482)),
+    ((0.0572, 0.1929, 0.2211), IVORY),
+    ((0.4881, 0.2023, 0.1708), (0.745, 0.290, 0.235)),
+)
+
+def logo_layers(target_w_px):
+    """Détoure le logo du blanc et le recolore.
+
+    Un aplat posé sur blanc vérifie C = a·I + (1-a)·1, donc (1-C) = a·(1-I) :
+    la *direction* de l'absorption d'encre ne dépend pas du fondu. On classe
+    chaque pixel par cette direction — antialiasing compris — et l'opacité se
+    lit dans la norme. Retourne (RGB prémultiplié, alpha), prêts à composer.
+    """
+    a = np.asarray(Image.open(LOGO).convert("RGB"), np.float32) / 255.0
+    mag = np.linalg.norm(1.0 - a, axis=2)
+    ys, xs = np.where(mag > 0.25)                       # recadrage sur l'encre
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+    d = 1.0 - a
+    mag = np.linalg.norm(d, axis=2)
+    src = np.array([i[0] for i in LOGO_INKS], np.float32)
+    dst = np.array([i[1] for i in LOGO_INKS], np.float32)
+    sd = 1.0 - src
+    sdn = sd / np.linalg.norm(sd, axis=1)[:, None]
+    lab = np.argmax((d / np.maximum(mag, 1e-6)[..., None]) @ sdn.T, axis=2)
+    alpha = np.clip(mag / np.linalg.norm(sd, axis=1)[lab], 0.0, 1.0)
+    alpha[mag < 0.055] = 0.0                            # le blanc reste blanc
+    premul = dst[lab] * alpha[..., None]
+
+    h, w = alpha.shape
+    th = max(1, int(round(target_w_px * h / w)))
+    def rs(arr, mode):
+        buf = (np.clip(arr, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
+        im = Image.fromarray(buf, mode).resize((target_w_px, th), Image.LANCZOS)
+        return np.asarray(im, np.float32) / 255.0
+    return rs(premul, "RGB"), rs(alpha, "L")
+
+# ═══════════════════════════════════════════════════════════ 2. LE FOND
 def build_ground(path, dpi=300):
     px_w = int(round(W / 25.4 * dpi))
     px_h = int(round(H / 25.4 * dpi))
@@ -68,7 +113,7 @@ def build_ground(path, dpi=300):
     # halo chaud de l'aube, centré sur l'horizon de l'arche
     hx, hy = CX / W, 118.0 / H
     ar = px_w / px_h
-    d = np.sqrt(((u - hx) * ar / 0.72) ** 2 + ((v - hy) / 0.46) ** 2)
+    d = np.sqrt(((u - hx) * ar / 0.60) ** 2 + ((v - hy) / 0.35) ** 2)
     glow = np.exp(-(d ** 1.7) * 2.35)
     glow *= np.clip(1.0 - (v - hy) * 3.1, 0, 1)          # la lumière monte, pas descend
     for c, k in enumerate((30.0, 23.0, 10.0)):
@@ -81,6 +126,15 @@ def build_ground(path, dpi=300):
     # vignettage
     dv = np.sqrt(((u - 0.5) * ar) ** 2 + (v - 0.5) ** 2) / 0.78
     img *= (1.0 - 0.40 * np.clip(dv, 0, 1) ** 2.3)[..., None]
+
+    # le logo, posé avant le grain : il partage la matière de la page
+    lw = int(round(LOGO_W / W * px_w))
+    lp, la = logo_layers(lw)
+    lh = la.shape[0]
+    x0 = int(round((CX - LOGO_W / 2.0) / W * px_w))
+    y0 = int(round(LOGO_TOP / H * px_h))
+    sub = img[y0:y0 + lh, x0:x0 + lw]
+    img[y0:y0 + lh, x0:x0 + lw] = sub * (1.0 - la[..., None]) + lp * 255.0
 
     # grain de papier : deux fréquences
     fine = np.random.normal(0, 2.05, (px_h, px_w, 1)).astype(np.float32)
@@ -127,8 +181,8 @@ def draw_tracked(c, s, font, size, cx_mm, y_mm, track, rgb, alpha=1.0, align="c"
 
 # ═══════════════════════════════════════════════════════════ 3. LA GRAVURE
 ARCH_BASE   = 118.0      # ligne d'horizon / naissance de l'arc
-ARCH_SPRING = 77.0       # imposte
-ARCH_R      = 51.0
+ARCH_SPRING = 109.0      # imposte
+ARCH_R      = 51.0       # portée maximale du faisceau : 60 mm
 ARCH_L, ARCH_RG = CX - ARCH_R, CX + ARCH_R
 ARCH_TOP    = ARCH_SPRING - ARCH_R
 
@@ -186,14 +240,15 @@ def draw_dawn(c):
         th = math.pi * i / (N - 1)
         lim = ray_limit(th) - 0.6
         m = math.sin(th) ** 0.45                        # atténuation vers l'horizon
-        cyc = i % 9
-        if   cyc == 0: length, wdt, al = lim, 0.33, 0.68
-        elif cyc == 4: length, wdt, al = lim * 0.86, 0.25, 0.42
-        elif cyc % 3 == 0: length, wdt, al = lim * 0.66, 0.21, 0.30
-        elif cyc % 2 == 0: length, wdt, al = lim * 0.47, 0.19, 0.21
-        else:          length, wdt, al = lim * 0.32, 0.17, 0.15
+        env = 0.67 + 0.33 * math.sin(th) ** 0.75      # la lumière porte vers le zénith
+        cyc = i % 11
+        if   cyc == 0: length, wdt, al = lim, 0.33, 0.70
+        elif cyc == 5: length, wdt, al = lim * 0.88 * env, 0.25, 0.44
+        elif cyc % 3 == 0: length, wdt, al = lim * 0.70 * env, 0.21, 0.31
+        elif cyc % 2 == 0: length, wdt, al = lim * 0.50 * env, 0.19, 0.22
+        else:          length, wdt, al = lim * 0.34 * env, 0.17, 0.16
         al *= (0.44 + 0.56 * m)
-        r0 = 12.4 + 1.8 * ((i * 7) % 5) / 4.0           # départ irrégulier : respiration
+        r0 = 10.8 + 1.5 * ((i * 7) % 5) / 4.0           # départ irrégulier : respiration
         if length <= r0 + 1.0: continue
         c.setLineWidth(wdt)
         set_gray_alpha(c, GOLD_LIGHT if cyc == 0 else GOLD, al)
@@ -201,9 +256,9 @@ def draw_dawn(c):
                ox + length * math.cos(th) * mm, oy + length * math.sin(th) * mm)
 
     # ── arcs concentriques gradués (l'instrument)
-    for rad, al, wdt, step in ((17.5, .40, .26, 5), (25.5, .27, .22, 10),
-                               (34.0, .19, .20, 10), (43.0, .13, .18, 15),
-                               (51.5, .10, .16, 15)):
+    for rad, al, wdt, step in ((13.6, .40, .26, 5), (19.8, .28, .22, 10),
+                               (27.0, .20, .20, 10), (35.2, .14, .18, 15),
+                               (44.4, .11, .16, 15)):
         c.setLineWidth(wdt); set_gray_alpha(c, GOLD, al)
         p = c.beginPath(); first = True
         for k in range(0, 181):
@@ -227,9 +282,9 @@ def draw_dawn(c):
     # ── semis de points : accumulation dense près de l'horizon
     for _ in range(4200):
         th = random.uniform(0, math.pi)
-        rr = (random.random() ** 2.15) * (ARCH_R + 2)
-        if rr < 12.0 or rr > ray_limit(th) - 0.8: continue
-        f = (1.0 - rr / (ARCH_R + 2)) ** 1.6
+        rr = (random.random() ** 2.15) * (ARCH_R + 10)
+        if rr < 10.5 or rr > ray_limit(th) - 0.8: continue
+        f = (1.0 - rr / (ARCH_R + 10)) ** 1.6
         a = 0.05 + 0.42 * f * (0.35 + 0.65 * math.sin(th) ** 0.6)
         s = 0.13 + 0.24 * random.random() * f
         c.setFillColorRGB(*(GOLD_PALE if random.random() < 0.14 else GOLD), alpha=a)
@@ -237,10 +292,10 @@ def draw_dawn(c):
                  stroke=0, fill=1)
 
     # ── le disque : anneaux serrés, puis cœur plein
-    for k in range(46):
-        rr = 11.9 - k * 0.255
+    for k in range(42):
+        rr = 10.4 - k * 0.243
         if rr <= 0.5: break
-        a = 0.10 + 0.62 * (k / 45.0) ** 1.5
+        a = 0.10 + 0.62 * (k / 41.0) ** 1.5
         c.setLineWidth(0.19); set_gray_alpha(c, GOLD_LIGHT, a)
         p = c.beginPath()
         for j in range(0, 121):
@@ -249,15 +304,15 @@ def draw_dawn(c):
             (p.moveTo if j == 0 else p.lineTo)(px, py)
         c.drawPath(p, stroke=1, fill=0)
     c.setFillColorRGB(*GOLD_PALE, alpha=0.93)
-    p = c.beginPath(); p.moveTo(ox - 3.05 * mm, oy)
+    p = c.beginPath(); p.moveTo(ox - 2.95 * mm, oy)
     for j in range(0, 121):
         th = math.pi - math.pi * j / 120.0
-        p.lineTo(ox + 3.05 * math.cos(th) * mm, oy + 3.05 * math.sin(th) * mm)
+        p.lineTo(ox + 2.95 * math.cos(th) * mm, oy + 2.95 * math.sin(th) * mm)
     p.close(); c.drawPath(p, stroke=0, fill=1)
     c.restoreState()
 
     # ── le filet de l'arche, repris en trois épaisseurs
-    for inset, wdt, al, col in ((0.0, 0.62, 0.62, GOLD), (1.35, 0.22, 0.30, GOLD),
+    for inset, wdt, al, col in ((0.0, 0.78, 0.74, GOLD), (1.35, 0.22, 0.32, GOLD),
                                 (-1.9, 0.18, 0.16, GOLD_DIM)):
         c.setLineWidth(wdt); set_gray_alpha(c, col, al)
         r = ARCH_R - inset
@@ -271,7 +326,7 @@ def draw_dawn(c):
 
     # ── filet de liaison : la clef de voûte remonte agrafer le filet d'en-tête
     c.setLineWidth(0.42); set_gray_alpha(c, GOLD_LIGHT, 0.72)
-    c.line(X(CX), Y(ARCH_TOP - 0.7), X(CX), Y(21.3))
+    c.line(X(CX), Y(ARCH_TOP - 0.7), X(CX), Y(55.2))
 
     # ── l'horizon, gradué d'un bord à l'autre
     c.setLineWidth(0.55); set_gray_alpha(c, GOLD, 0.62)
@@ -431,29 +486,29 @@ def build(pdf_path):
         c.line(X(cx_), Y(cy_ - 2.6), X(cx_), Y(cy_ + 2.6))
 
     # ── bandeau supérieur
-    draw_tracked(c, "MAISON D'HONNEUR", "Mono", 6.2, ML, 15.6, 2.35, GOLD, 0.80, "l")
-    draw_tracked(c, "AKOUAI SANTAI",   "Mono", 6.2, W - MR, 15.6, 2.35, GOLD, 0.80, "r")
+    # ── filet d'en-tête, interrompu et agrafé, sous le logo
+    RULE_Y = 53.4
     c.setLineWidth(0.32); set_gray_alpha(c, GOLD_DIM, 0.66)
-    c.line(X(ML), Y(19.4), X(CX - 8.5), Y(19.4))
-    c.line(X(CX + 8.5), Y(19.4), X(W - MR), Y(19.4))
+    c.line(X(ML), Y(RULE_Y), X(CX - 8.5), Y(RULE_Y))
+    c.line(X(CX + 8.5), Y(RULE_Y), X(W - MR), Y(RULE_Y))
     for sgn in (-1, 1):
         c.setLineWidth(0.30); set_gray_alpha(c, GOLD, 0.55)
-        c.line(X(CX + sgn * 8.5), Y(18.2), X(CX + sgn * 8.5), Y(20.6))
+        c.line(X(CX + sgn * 8.5), Y(RULE_Y - 1.2), X(CX + sgn * 8.5), Y(RULE_Y + 1.2))
     c.setFillColorRGB(*GOLD_LIGHT, alpha=0.95)                 # l'agrafe
     pth = c.beginPath()
     for i, (ax, ay) in enumerate(((0, -2.35), (1.5, 0), (0, 2.35), (-1.5, 0))):
-        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(19.4 + ay))
+        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(RULE_Y + ay))
     pth.close(); c.drawPath(pth, stroke=0, fill=1)
     c.setLineWidth(0.28); set_gray_alpha(c, GOLD, 0.40)
     pth = c.beginPath()
     for i, (ax, ay) in enumerate(((0, -4.0), (2.55, 0), (0, 4.0), (-2.55, 0))):
-        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(19.4 + ay))
+        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(RULE_Y + ay))
     pth.close(); c.drawPath(pth, stroke=1, fill=0)
 
     # ── graduation de marge : des repères, jamais un cadre
     for xm, sgn in ((ML, 1), (W - MR, -1)):
         k = 0
-        ym = 28.0
+        ym = 62.0
         while ym <= 110.5:
             maj = (k % 4 == 0)
             c.setLineWidth(0.30 if maj else 0.24)
