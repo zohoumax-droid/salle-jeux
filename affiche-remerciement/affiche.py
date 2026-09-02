@@ -30,14 +30,23 @@ def X(x_mm):  return x_mm * mm
 def Y(y_mm):  return (H - y_mm) * mm      # repère « depuis le haut »
 
 # ─────────────────────────────────────────────────────────── palette
-NIGHT_TOP   = (0x0D, 0x1A, 0x28)
-NIGHT_BOT   = (0x06, 0x0C, 0x15)
-GOLD        = (0.784, 0.635, 0.306)
-GOLD_LIGHT  = (0.906, 0.807, 0.576)
-GOLD_PALE   = (0.968, 0.905, 0.780)
-GOLD_DIM    = (0.541, 0.435, 0.208)
-IVORY       = (0.941, 0.918, 0.867)
-IVORY_DIM   = (0.706, 0.678, 0.624)
+# Fond de papier chaud. L'échelle d'or est *inversée* par rapport à une version
+# sur fond sombre : ce qui portait le plus de contraste (GOLD_PALE) devient l'or
+# le plus dense, ce qui en portait le moins (GOLD_DIM) devient le plus léger.
+# La hiérarchie de contraste du dessin est ainsi conservée telle quelle.
+PAPER_TOP   = (0xFF, 0xFE, 0xFC)
+PAPER_BOT   = (0xF8, 0xF4, 0xEC)
+GOLD        = (0.663, 0.510, 0.149)   # #A98226  structure, filets
+GOLD_LIGHT  = (0.541, 0.400, 0.082)   # #8A6615  accents appuyés
+GOLD_PALE   = (0.443, 0.318, 0.051)   # #71510D  le plus dense
+GOLD_DIM    = (0.839, 0.741, 0.510)   # #D6BD82  le plus léger
+INK         = (0.0572, 0.1929, 0.2211)  # #0F3138 — le bleu pétrole de la charte
+INK_DIM     = (0.353, 0.447, 0.467)
+RED         = (0.4881, 0.2023, 0.1708)  # #7C342C — le rouge de la charte
+
+def A(a):
+    """Relève les opacités faibles : le papier blanc est moins indulgent que la nuit."""
+    return min(1.0, max(0.0, a) ** 0.72)
 
 # ─────────────────────────────────────────────────────────── polices
 def reg(name, file):
@@ -55,13 +64,13 @@ reg("Mono",      "GeistMono-Regular.ttf")
 LOGO = os.path.join(HERE, "logo-vases-dhonneur.jpg")
 LOGO_W, LOGO_TOP = 57.0, 12.2          # mm
 
-# Les trois encres de la charte, et leur équivalent sur fond nuit.
-# L'or est conservé tel quel ; le bleu pétrole, illisible sur sombre, passe en
-# ivoire ; le rouge est avivé juste assez pour tenir sur la nuit.
+# Les trois encres de la charte. Sur papier, aucune réécriture n'est
+# nécessaire : le logo garde exactement ses couleurs d'origine, seul le blanc
+# est détouré pour laisser passer le grain du fond.
 LOGO_INKS = (
-    ((0.7697, 0.6407, 0.2482), (0.7697, 0.6407, 0.2482)),
-    ((0.0572, 0.1929, 0.2211), IVORY),
-    ((0.4881, 0.2023, 0.1708), (0.745, 0.290, 0.235)),
+    ((0.7697, 0.6407, 0.2482),) * 2,      # or
+    ((0.0572, 0.1929, 0.2211),) * 2,      # bleu pétrole
+    ((0.4881, 0.2023, 0.1708),) * 2,      # rouge
 )
 
 def logo_layers(target_w_px):
@@ -104,28 +113,29 @@ def build_ground(path, dpi=300):
     u = xx / px_w
     v = yy / px_h
 
-    # dégradé vertical nuit
-    t = np.clip(v * 1.06 - 0.03, 0, 1) ** 0.92
+    # dégradé de papier
+    t = np.clip(v * 1.05 - 0.02, 0, 1) ** 0.95
     img = np.zeros((px_h, px_w, 3), np.float32)
     for c in range(3):
-        img[..., c] = NIGHT_TOP[c] + (NIGHT_BOT[c] - NIGHT_TOP[c]) * t
+        img[..., c] = PAPER_TOP[c] + (PAPER_BOT[c] - PAPER_TOP[c]) * t
 
-    # halo chaud de l'aube, centré sur l'horizon de l'arche
+    # l'aube : sur papier, la lumière ne rayonne pas, elle chauffe. On retire du
+    # bleu plutôt que d'ajouter du blanc.
     hx, hy = CX / W, 118.0 / H
     ar = px_w / px_h
     d = np.sqrt(((u - hx) * ar / 0.60) ** 2 + ((v - hy) / 0.35) ** 2)
     glow = np.exp(-(d ** 1.7) * 2.35)
     glow *= np.clip(1.0 - (v - hy) * 3.1, 0, 1)          # la lumière monte, pas descend
-    for c, k in enumerate((30.0, 23.0, 10.0)):
+    for c, k in enumerate((0.5, -3.4, -12.5)):
         img[..., c] += glow * k
 
-    # second halo, très serré, sur le disque
+    # second foyer, resserré sur le disque
     d2 = np.sqrt(((u - hx) * ar / 0.13) ** 2 + ((v - hy) / 0.085) ** 2)
-    img += (np.exp(-(d2 ** 2) * 1.15)[..., None] * np.array([26.0, 19.0, 8.0], np.float32))
+    img += (np.exp(-(d2 ** 2) * 1.15)[..., None] * np.array([0.5, -4.8, -16.0], np.float32))
 
-    # vignettage
+    # vignettage : à peine, et chaud
     dv = np.sqrt(((u - 0.5) * ar) ** 2 + (v - 0.5) ** 2) / 0.78
-    img *= (1.0 - 0.40 * np.clip(dv, 0, 1) ** 2.3)[..., None]
+    img *= (1.0 - 0.038 * np.clip(dv, 0, 1) ** 2.4)[..., None]
 
     # le logo, posé avant le grain : il partage la matière de la page
     lw = int(round(LOGO_W / W * px_w))
@@ -137,21 +147,21 @@ def build_ground(path, dpi=300):
     img[y0:y0 + lh, x0:x0 + lw] = sub * (1.0 - la[..., None]) + lp * 255.0
 
     # grain de papier : deux fréquences
-    fine = np.random.normal(0, 2.05, (px_h, px_w, 1)).astype(np.float32)
+    fine = np.random.normal(0, 1.75, (px_h, px_w, 1)).astype(np.float32)
     coarse = np.random.normal(0, 1.0, (px_h // 5, px_w // 5, 1)).astype(np.float32)
     coarse = np.asarray(
         Image.fromarray(np.clip(coarse[..., 0] * 24 + 128, 0, 255).astype(np.uint8))
         .resize((px_w, px_h), Image.BICUBIC), np.float32)[..., None]
-    img += fine + (coarse - 128.0) / 24.0 * 2.6
+    img += fine + (coarse - 128.0) / 24.0 * 2.2
 
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
-    out = out.filter(ImageFilter.UnsharpMask(radius=1.4, percent=22, threshold=2))
+    out = out.filter(ImageFilter.UnsharpMask(radius=1.4, percent=16, threshold=2))
     out.save(path, "PNG", optimize=True)
     return path
 
 # ═══════════════════════════════════════════════════════════ 2. OUTILS
 def set_gray_alpha(c, rgb, alpha):
-    c.setStrokeColorRGB(*rgb, alpha=alpha)
+    c.setStrokeColorRGB(*rgb, alpha=A(alpha))
 
 def adv(s, font, size, cs=0.0):
     """Avance réelle du curseur : Tc s'applique après chaque glyphe, dernier compris."""
@@ -287,7 +297,7 @@ def draw_dawn(c):
         f = (1.0 - rr / (ARCH_R + 10)) ** 1.6
         a = 0.05 + 0.42 * f * (0.35 + 0.65 * math.sin(th) ** 0.6)
         s = 0.13 + 0.24 * random.random() * f
-        c.setFillColorRGB(*(GOLD_PALE if random.random() < 0.14 else GOLD), alpha=a)
+        c.setFillColorRGB(*(GOLD_PALE if random.random() < 0.14 else GOLD), alpha=A(a))
         c.circle(ox + rr * math.cos(th) * mm, oy + rr * math.sin(th) * mm, s * mm,
                  stroke=0, fill=1)
 
@@ -448,7 +458,7 @@ def draw_body(c, top_mm, bottom_mm, measure_mm):
             t = c.beginText()
             t.setCharSpace(0)
             t.setTextOrigin(X(x0), Y(y))
-            t.setFillColorRGB(*IVORY, alpha=0.96)
+            t.setFillColorRGB(*INK, alpha=0.96)
             cur_font, cx_pt = None, X(x0)
             for i, tok in enumerate(line):
                 if i and not tok[3]:
@@ -478,7 +488,7 @@ def build(pdf_path):
     c.drawImage(ground, 0, 0, width=W * mm, height=H * mm, mask=None)
 
     # ── liseré de page
-    c.setLineWidth(0.35); set_gray_alpha(c, GOLD_DIM, 0.55)
+    c.setLineWidth(0.35); set_gray_alpha(c, GOLD, 0.55)
     c.rect(X(9.0), Y(H - 9.0), (W - 18.0) * mm, (H - 18.0) * mm, stroke=1, fill=0)
     c.setLineWidth(0.6); set_gray_alpha(c, GOLD, 0.5)
     for (cx_, cy_) in ((9.0, 9.0), (W - 9.0, 9.0), (9.0, H - 9.0), (W - 9.0, H - 9.0)):
@@ -531,8 +541,7 @@ def build(pdf_path):
     capmm = size * cap / mm
     base = 127.4 + capmm                              # sommet des capitales à 127,4 mm
 
-    draw_tracked(c, "MERCI", "Display", size, CX + 0.30, base + 0.34, track, GOLD_DIM, 0.35)
-    draw_tracked(c, "MERCI", "Display", size, CX, base, track, GOLD_PALE, 1.0)
+    draw_tracked(c, "MERCI", "Display", size, CX, base, track, INK, 1.0)
 
     # filets d'ancrage, sortant jusqu'aux marges
     ymid = base - capmm / 2.0
@@ -547,11 +556,11 @@ def build(pdf_path):
         c.circle(X(x1), Y(ymid), 0.5 * mm, stroke=0, fill=1)
 
     # ── adresse
-    draw_tracked(c, "Shalom, chers pasteurs", "Voice", 16.6, CX, base + 15.0, 0.55, IVORY, 0.94)
+    draw_tracked(c, "Shalom, chers pasteurs", "Voice", 16.6, CX, base + 15.0, 0.55, INK, 0.94)
 
     # ── losange de séparation
-    c.setFillColorRGB(*GOLD, alpha=0.85)
     for dx in (-4.6, 0, 4.6):
+        c.setFillColorRGB(*(RED if dx == 0 else GOLD), alpha=0.9 if dx == 0 else 0.85)
         p = c.beginPath()
         for i, (ax, ay) in enumerate(((0, -1.35), (0.86, 0), (0, 1.35), (-0.86, 0))):
             (p.moveTo if i == 0 else p.lineTo)(X(CX + dx + ax), Y(base + 21.4 + ay))
@@ -573,26 +582,26 @@ def build(pdf_path):
     t = c.beginText()
     t.setCharSpace(0)
     t.setTextOrigin(X(CX) - (w1 + w2 + w3) / 2.0, Y(252.6))
-    t.setFont("Body", s1); t.setFillColorRGB(*IVORY, alpha=0.96); t.textOut(pre)
+    t.setFont("Body", s1); t.setFillColorRGB(*INK, alpha=0.96); t.textOut(pre)
     t.setFont("Caps", s2); t.setCharSpace(tr)
-    t.setFillColorRGB(*GOLD_PALE, alpha=1.0); t.textOut("MERCI")
+    t.setFillColorRGB(*INK, alpha=1.0); t.textOut("MERCI")
     t.setCharSpace(0)
-    t.setFont("Body", s1); t.setFillColorRGB(*IVORY, alpha=0.96); t.textOut(post)
+    t.setFont("Body", s1); t.setFillColorRGB(*INK, alpha=0.96); t.textOut(post)
     t.setCharSpace(0)
     c.drawText(t)
 
     # ── signature
     c.setLineWidth(0.3); set_gray_alpha(c, GOLD_DIM, 0.6)
     c.line(X(CX - 21), Y(261.4), X(CX + 21), Y(261.4))
-    draw_tracked(c, "Pasteur Philippe Kouadio AGO", "Caps", 12.2, CX, 269.0, 1.15, IVORY, 0.95)
+    draw_tracked(c, "Pasteur Philippe Kouadio AGO", "Caps", 12.2, CX, 269.0, 1.15, INK, 0.95)
     draw_tracked(c, "MAISON D'HONNEUR DE AKOUAI SANTAI", "Mono", 6.0, CX, 275.4, 2.15,
-                 GOLD, 0.72)
+                 GOLD_LIGHT, 0.92)
 
     # ── pied
     c.setLineWidth(0.32); set_gray_alpha(c, GOLD_DIM, 0.5)
     c.line(X(ML), Y(281.5), X(W - MR), Y(281.5))
-    draw_tracked(c, "FÊTE DE MIGRATION", "Mono", 5.6, ML, 285.8, 2.0, GOLD_DIM, 0.85, "l")
-    draw_tracked(c, "AVEC GRATITUDE", "Mono", 5.6, W - MR, 285.8, 2.0, GOLD_DIM, 0.85, "r")
+    draw_tracked(c, "FÊTE DE MIGRATION", "Mono", 5.6, ML, 285.8, 2.0, GOLD_LIGHT, 0.92, "l")
+    draw_tracked(c, "AVEC GRATITUDE", "Mono", 5.6, W - MR, 285.8, 2.0, GOLD_LIGHT, 0.92, "r")
 
     c.showPage(); c.save()
     os.remove(ground)

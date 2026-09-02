@@ -28,14 +28,19 @@ est sans appel.
 
 ## La couleur et la matière
 
-Une palette réduite à trois voix : une **nuit profonde** (bleu d'encre, presque noir,
-mais jamais noir — le noir est une absence, la nuit est une matière), un **or mat**
-travaillé en trames plutôt qu'en aplats, et un **ivoire** de papier ancien pour la
-parole. L'or ne brille pas : il émerge de la densité des traits, comme le métal sous le
-brunissoir. Le fond porte un grain imperceptible, un léger vignettage aux angles — la
-mémoire du papier, la preuve que l'objet a une surface. Aucune couleur supplémentaire.
-La retenue chromatique est le résultat d'un étalonnage minutieux, pas d'une pauvreté de
-moyens.
+Une palette réduite à trois voix : un **papier blanc** à peine chauffé, un **or mat**
+travaillé en trames plutôt qu'en aplats, et une **encre profonde** — un bleu de
+pétrole presque noir — pour la parole. L'or ne brille pas : il émerge de la densité
+des traits, comme le métal sous le brunissoir, et c'est l'accumulation qui fait la
+lumière, jamais un aplat. Le fond porte un grain imperceptible, un vignettage à
+peine perceptible aux angles — la mémoire du papier, la preuve que l'objet a une
+surface. Aucune couleur supplémentaire, sauf un rouge unique posé une seule fois,
+comme on scelle une lettre.
+
+Cette palette est *réversible*. Portée sur un fond sombre, elle n'est pas inversée
+au hasard : l'échelle d'or bascule de sorte que ce qui portait le plus de contraste
+en porte encore le plus, et l'encre devient ivoire. La hiérarchie des valeurs
+survit au changement de fond — c'est elle, et non les couleurs, qui tient le dessin.
 
 ## L'échelle et le rythme
 
