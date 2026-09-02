@@ -11,7 +11,8 @@ principale) et une **affiche** portrait sobre.
 | `carte-remerciement.png` | 300 dpi — archivage |
 | `carte-remerciement-partage.jpg` | 1,6 Mo — **WhatsApp, Facebook, e-mail** |
 
-Bouquet à gauche, « Merci » à l'anglaise, la lettre et la signature à droite.
+Bouquet à gauche ; à droite, le logo en tête, « Remerciement » à l'anglaise, la
+lettre, puis le nom du pasteur en grand.
 Tout est dessiné en vectoriel : il n'y a aucune image de fleur dans le fichier.
 
 ### Comment on dessine une rose

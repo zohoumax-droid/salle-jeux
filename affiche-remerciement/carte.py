@@ -469,21 +469,29 @@ def build(pdf_path):
 
     bouquet(c)
 
-    # ── Merci, à l'anglaise
-    k = pdfmetrics.stringWidth("Merci", "Script", 1000.0) / 1000.0
-    ssize = 72.0 * mm / k
-    c.setFont("Script", ssize); c.setFillColorRGB(*INK, alpha=1.0)
-    c.drawString(X(COL_CX) - ssize*k/2.0, Y(48.0), "Merci")
+    # ── le logo, en tête : la ligne d'appel ayant disparu, la marque prend le haut
+    LW = 26.0
+    lp, la = logo_layers(int(round(LW / W * 2400)))
+    tmp = os.path.join(HERE, "_logo_carte.png")
+    rgba = np.dstack([np.where(la[..., None] > 1e-4, lp / np.maximum(la[..., None], 1e-4), 0.0),
+                      la[..., None]])
+    Image.fromarray((np.clip(rgba, 0, 1)*255 + 0.5).astype(np.uint8), "RGBA").save(tmp)
+    lh = LW / LOGO_ASPECT
+    c.drawImage(tmp, X(COL_CX - LW/2), Y(10.0 + lh), width=LW*mm, height=lh*mm, mask='auto')
+    draw_tracked(c, "MAISON D'HONNEUR DE AKOUAI SANTAI", "SansBd", 8.0, COL_CX,
+                 10.0 + lh + 5.4, 1.5, INK, 1.0)
 
-    # ── la ligne d'appel
-    draw_tracked(c, "POUR VOTRE PRÉSENCE À LA FÊTE DE MIGRATION", "Sans", 11.0,
-                 COL_CX, 63.0, 2.2, INK_SOFT, 0.95)
+    # ── Remerciement, à l'anglaise
+    k = pdfmetrics.stringWidth("Remerciement", "Script", 1000.0) / 1000.0
+    ssize = 148.0 * mm / k
+    c.setFont("Script", ssize); c.setFillColorRGB(*INK, alpha=1.0)
+    c.drawString(X(COL_CX) - ssize*k/2.0, Y(61.5), "Remerciement")
 
     # ── le cœur, entre deux filets
-    hy = 71.0
+    hy = 73.0
     c.setStrokeColorRGB(*GOLD, alpha=0.6); c.setLineWidth(0.34)
-    c.line(X(COL_CX - 50), Y(hy), X(COL_CX - 8.0), Y(hy))
-    c.line(X(COL_CX + 8.0), Y(hy), X(COL_CX + 50), Y(hy))
+    c.line(X(COL_CX - 52), Y(hy), X(COL_CX - 8.0), Y(hy))
+    c.line(X(COL_CX + 8.0), Y(hy), X(COL_CX + 52), Y(hy))
     u = 2.3
     q = lambda ax, ay: P(COL_CX + ax*u*1.02, hy - ay*u)
     p = c.beginPath(); p.moveTo(*q(0, -1.0))
@@ -498,24 +506,19 @@ def build(pdf_path):
         leaf(c, COL_CX + sgn*4.2, hy, 0.0 if sgn > 0 else math.pi, 3.2, 0.9, SAGE_M, 0.95)
 
     # ── la lettre
-    draw_body(c, COL_X0, 77.0, 161.0, COL_W)
+    draw_body(c, COL_X0, 79.0, 162.0, COL_W)
 
-    # ── la signature
-    c.setFont("Script", 32.0); c.setFillColorRGB(*INK, alpha=1.0)
-    sw = pdfmetrics.stringWidth("Pasteur Philippe Kouadio AGO", "Script", 32.0)
-    c.drawString(X(COL_CX) - sw/2.0, Y(173.5), "Pasteur Philippe Kouadio AGO")
+    # ── la signature : la qualité au filet, le nom en grand
+    c.setStrokeColorRGB(*GOLD, alpha=0.55); c.setLineWidth(0.32)
+    tw = draw_tracked(c, "PASTEUR", "Sans", 10.5, COL_CX, 173.0, 3.4, INK_SOFT, 0.95)
+    for sgn in (-1, 1):
+        x1 = COL_CX + sgn * (tw/mm/2.0 + 6.0)
+        c.line(X(x1), Y(171.0), X(COL_CX + sgn * 62.0), Y(171.0))
 
-    # ── le logo, en signe de maison
-    LW = 32.0
-    lp, la = logo_layers(int(round(LW / W * 2400)))
-    tmp = os.path.join(HERE, "_logo_carte.png")
-    rgba = np.dstack([np.where(la[..., None] > 1e-4, lp / np.maximum(la[..., None], 1e-4), 0.0),
-                      la[..., None]])
-    Image.fromarray((np.clip(rgba, 0, 1)*255 + 0.5).astype(np.uint8), "RGBA").save(tmp)
-    lh = LW / LOGO_ASPECT
-    c.drawImage(tmp, X(COL_CX - LW/2), Y(179.0 + lh), width=LW*mm, height=lh*mm, mask='auto')
-    draw_tracked(c, "MAISON D'HONNEUR DE AKOUAI SANTAI", "SansBd", 8.4, COL_CX,
-                 179.0 + lh + 5.8, 1.6, INK, 1.0)
+    kn = pdfmetrics.stringWidth("Philippe Kouadio AGO", "Script", 1000.0) / 1000.0
+    nsize = 138.0 * mm / kn
+    c.setFont("Script", nsize); c.setFillColorRGB(*INK, alpha=1.0)
+    c.drawString(X(COL_CX) - nsize*kn/2.0, Y(194.0), "Philippe Kouadio AGO")
 
     c.showPage(); c.save()
     os.remove(ground); os.remove(tmp)
