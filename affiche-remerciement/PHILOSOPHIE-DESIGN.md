@@ -1,0 +1,70 @@
+# LUMIÈRE GRAVÉE
+### *Engraved Light* — un mouvement visuel
+
+---
+
+## Manifeste
+
+Il existe une manière de faire apparaître la lumière qui ne consiste pas à la peindre,
+mais à la **graver**. Lumière Gravée part de ce refus : la clarté n'est pas une tache
+lumineuse posée sur un fond, c'est une accumulation patiente de traits fins, comptés,
+répétés jusqu'à ce que l'obscurité cède. Le mouvement emprunte sa discipline aux
+tailles-douces du XVIIᵉ siècle, aux planches d'astronomie, aux cartes célestes tracées
+à la pointe sèche — des objets où chaque hachure a été posée à la main, une par une,
+pendant des semaines. L'œuvre finale doit porter cette mémoire du temps passé. Elle
+doit avoir l'air d'avoir coûté des centaines d'heures, parce qu'un travail qui ne coûte
+rien ne dit rien.
+
+## L'espace et la forme
+
+L'espace est vertical, tendu, hiérarchisé comme une nef. Une **arche** — forme mère du
+mouvement — organise le champ : elle divise sans séparer, elle encadre sans enfermer.
+Sous l'arche, le vide est actif ; il respire, il porte. Les formes sont géométriquement
+pures — cercles vrais, arcs de cercle exacts, rayons issus d'un centre unique — jamais
+approximatives, jamais dessinées « à peu près ». La précision est ici une forme de
+respect. Chaque construction doit résister à l'examen rapproché : un œil qui s'approche
+doit découvrir davantage de finesse, pas moins. C'est le test du maître-artisan, et il
+est sans appel.
+
+## La couleur et la matière
+
+Une palette réduite à trois voix : une **nuit profonde** (bleu d'encre, presque noir,
+mais jamais noir — le noir est une absence, la nuit est une matière), un **or mat**
+travaillé en trames plutôt qu'en aplats, et un **ivoire** de papier ancien pour la
+parole. L'or ne brille pas : il émerge de la densité des traits, comme le métal sous le
+brunissoir. Le fond porte un grain imperceptible, un léger vignettage aux angles — la
+mémoire du papier, la preuve que l'objet a une surface. Aucune couleur supplémentaire.
+La retenue chromatique est le résultat d'un étalonnage minutieux, pas d'une pauvreté de
+moyens.
+
+## L'échelle et le rythme
+
+Le rythme naît de la répétition savante : des centaines de rayons de longueurs
+alternées, des arcs concentriques ponctués de graduations, des champs de points dont la
+densité varie par paliers imperceptibles. Cette accumulation systématique — le langage
+de l'observation scientifique appliqué à l'insaisissable — récompense le regard qui
+s'attarde. À trois mètres : une aube. À trente centimètres : un instrument. Les échelles
+typographiques, elles, sont violemment contrastées : un mot immense, respiré,
+interlettré comme une inscription lapidaire, et tout le reste réduit au murmure. Rien
+entre les deux. L'entre-deux est la mort de la hiérarchie.
+
+## La composition et la parole
+
+La composition est **symétrique dans son axe, asymétrique dans ses poids** : un centre
+qui tient, des marges qui laissent filer. Les marges sont larges et non négociables ;
+rien ne touche le bord, rien ne se chevauche, rien ne flotte sans raison. La typographie
+est fine — capitales espacées pour l'inscription, italique pour la voix, romaine de
+labeur pour le corps, monospace minuscule pour les repères. Le texte n'illustre pas
+l'image : il y est **serti**, comme une pierre dans un chaton. Des repères
+systématiques — traits de graduation, filets d'ancrage, marques de folio — suggèrent une
+discipline imaginaire qui aurait mesuré ce que l'on ne mesure pas.
+
+## L'exigence
+
+Tout, dans Lumière Gravée, doit trahir la main d'un praticien au sommet de son art :
+l'alignement optique plutôt que mathématique, l'approche resserrée aux grandes tailles,
+l'interlignage calculé au dixième, le filet dont l'épaisseur a été reprise dix fois. On
+ne cherche pas l'effet ; on cherche la justesse. **Si l'instinct est d'ajouter une forme,
+il faut s'arrêter et affiner celle qui existe déjà.** L'œuvre est finie quand on ne peut
+plus rien retirer — et quand celui qui la regarde comprend, sans qu'on le lui dise,
+qu'elle a été faite lentement, par quelqu'un qui savait exactement ce qu'il faisait.
