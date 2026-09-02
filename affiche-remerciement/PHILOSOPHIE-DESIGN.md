@@ -17,11 +17,11 @@ rien ne dit rien.
 
 ## L'espace et la forme
 
-L'espace est vertical, tendu, hiérarchisé comme une nef. Une **arche** — forme mère du
-mouvement — organise le champ : elle divise sans séparer, elle encadre sans enfermer.
-Sous l'arche, le vide est actif ; il respire, il porte. Les formes sont géométriquement
-pures — cercles vrais, arcs de cercle exacts, rayons issus d'un centre unique — jamais
-approximatives, jamais dessinées « à peu près ». La précision est ici une forme de
+L'espace est vertical, tendu, hiérarchisé comme une nef. Une **marque unique** occupe
+le haut et ne partage ce rang avec rien : tout ce qui suit lui est subordonné. Sous
+elle, le vide est actif ; il respire, il porte. Les rares tracés sont géométriquement
+purs — filets d'une exactitude absolue, graduations d'un pas rigoureusement constant,
+losanges construits et non dessinés « à peu près ». La précision est ici une forme de
 respect. Chaque construction doit résister à l'examen rapproché : un œil qui s'approche
 doit découvrir davantage de finesse, pas moins. C'est le test du maître-artisan, et il
 est sans appel.
@@ -44,14 +44,19 @@ survit au changement de fond — c'est elle, et non les couleurs, qui tient le d
 
 ## L'échelle et le rythme
 
-Le rythme naît de la répétition savante : des centaines de rayons de longueurs
-alternées, des arcs concentriques ponctués de graduations, des champs de points dont la
-densité varie par paliers imperceptibles. Cette accumulation systématique — le langage
-de l'observation scientifique appliqué à l'insaisissable — récompense le regard qui
-s'attarde. À trois mètres : une aube. À trente centimètres : un instrument. Les échelles
-typographiques, elles, sont violemment contrastées : un mot immense, respiré,
+Le rythme naît de la répétition savante : des graduations au pas constant qui bornent
+et mesurent, des filets repris en deux épaisseurs, des marques de repère posées aux
+mêmes intervalles d'un bord à l'autre. Cette discipline systématique — le langage de
+l'observation scientifique appliqué à l'insaisissable — récompense le regard qui
+s'attarde. À trois mètres : une page calme. À trente centimètres : un instrument. Les
+échelles typographiques, elles, sont violemment contrastées : un mot immense, respiré,
 interlettré comme une inscription lapidaire, et tout le reste réduit au murmure. Rien
 entre les deux. L'entre-deux est la mort de la hiérarchie.
+
+**Mais le murmure n'est pas la petitesse.** Un texte destiné à être lu doit l'être
+sans effort : le corps se calcule d'après la boîte qui l'accueille, jamais d'après ce
+qui reste une fois le décor placé. Quand les deux se disputent la page, c'est au décor
+de céder.
 
 ## La composition et la parole
 

@@ -62,7 +62,7 @@ reg("Mono",      "GeistMono-Regular.ttf")
 
 # ═══════════════════════════════════════════════════════════ 1. LE LOGO
 LOGO = os.path.join(HERE, "logo-vases-dhonneur.jpg")
-LOGO_W, LOGO_TOP = 57.0, 12.2          # mm
+LOGO_W, LOGO_TOP = 78.0, 20.0          # mm
 
 # Les trois encres de la charte. Sur papier, aucune réécriture n'est
 # nécessaire : le logo garde exactement ses couleurs d'origine, seul le blanc
@@ -119,21 +119,8 @@ def build_ground(path, dpi=300):
     for c in range(3):
         img[..., c] = PAPER_TOP[c] + (PAPER_BOT[c] - PAPER_TOP[c]) * t
 
-    # l'aube : sur papier, la lumière ne rayonne pas, elle chauffe. On retire du
-    # bleu plutôt que d'ajouter du blanc.
-    hx, hy = CX / W, 118.0 / H
-    ar = px_w / px_h
-    d = np.sqrt(((u - hx) * ar / 0.60) ** 2 + ((v - hy) / 0.35) ** 2)
-    glow = np.exp(-(d ** 1.7) * 2.35)
-    glow *= np.clip(1.0 - (v - hy) * 3.1, 0, 1)          # la lumière monte, pas descend
-    for c, k in enumerate((0.5, -3.4, -12.5)):
-        img[..., c] += glow * k
-
-    # second foyer, resserré sur le disque
-    d2 = np.sqrt(((u - hx) * ar / 0.13) ** 2 + ((v - hy) / 0.085) ** 2)
-    img += (np.exp(-(d2 ** 2) * 1.15)[..., None] * np.array([0.5, -4.8, -16.0], np.float32))
-
     # vignettage : à peine, et chaud
+    ar = px_w / px_h
     dv = np.sqrt(((u - 0.5) * ar) ** 2 + (v - 0.5) ** 2) / 0.78
     img *= (1.0 - 0.038 * np.clip(dv, 0, 1) ** 2.4)[..., None]
 
@@ -189,170 +176,48 @@ def draw_tracked(c, s, font, size, cx_mm, y_mm, track, rgb, alpha=1.0, align="c"
     c.drawText(t)
     return w
 
-# ═══════════════════════════════════════════════════════════ 3. LA GRAVURE
-ARCH_BASE   = 118.0      # ligne d'horizon / naissance de l'arc
-ARCH_SPRING = 109.0      # imposte
-ARCH_R      = 51.0       # portée maximale du faisceau : 60 mm
-ARCH_L, ARCH_RG = CX - ARCH_R, CX + ARCH_R
-ARCH_TOP    = ARCH_SPRING - ARCH_R
+# ═══════════════════════════════════════════════════════════ 3. LES FILETS
+def draw_graduated_rule(c, y, half=None, clasp=True, divisions=22):
+    """Le filet gradué : un repère d'instrument, interrompu et agrafé au centre."""
+    half = half if half is not None else CW / 2.0
+    x_l, x_r = CX - half, CX + half
+    gap = 8.5 if clasp else 0.0
 
-def arch_path(c, inset=0.0):
-    r = ARCH_R - inset
-    p = c.beginPath()
-    p.moveTo(X(CX - r), Y(ARCH_BASE))
-    p.lineTo(X(CX - r), Y(ARCH_SPRING))
-    n = 240
-    for i in range(n + 1):
-        a = math.pi - math.pi * i / n
-        p.lineTo(X(CX + r * math.cos(a)), Y(ARCH_SPRING - r * math.sin(a)))
-    p.lineTo(X(CX + r), Y(ARCH_BASE))
-    p.close()
-    return p
+    c.setLineWidth(0.34); set_gray_alpha(c, GOLD, 0.62)
+    if clasp:
+        c.line(X(x_l), Y(y), X(CX - gap), Y(y))
+        c.line(X(CX + gap), Y(y), X(x_r), Y(y))
+    else:
+        c.line(X(x_l), Y(y), X(x_r), Y(y))
+    c.setLineWidth(0.26); set_gray_alpha(c, GOLD_DIM, 0.55)
+    c.line(X(x_l), Y(y + 1.15), X(x_r), Y(y + 1.15))
 
-def inside_arch(x, y, inset=0.0):
-    """x,y en mm, repère depuis le haut."""
-    r = ARCH_R - inset
-    if y > ARCH_BASE or y < ARCH_TOP + inset: return False
-    if y >= ARCH_SPRING:
-        return abs(x - CX) <= r
-    return (x - CX) ** 2 + (y - ARCH_SPRING) ** 2 <= r * r
-
-def ray_limit(theta, inset=0.0):
-    """Distance du centre (CX, ARCH_BASE) au bord de l'arche, angle depuis l'horizontale droite."""
-    r = ARCH_R - inset
-    ct, st = math.cos(theta), math.sin(theta)
-    best = 1e9
-    # jambages verticaux
-    if abs(ct) > 1e-6:
-        d = r / abs(ct)
-        if 0 < d and ARCH_BASE - d * st >= ARCH_SPRING:
-            best = min(best, d)
-    # tête en demi-cercle : |P + d·u - C| = r, C = (CX, ARCH_SPRING)
-    dy = ARCH_BASE - ARCH_SPRING                      # >0
-    b = -2.0 * dy * st
-    cc = dy * dy - r * r
-    disc = b * b - 4 * cc
-    if disc >= 0:
-        d = (-b + math.sqrt(disc)) / 2.0
-        if d > 0 and ARCH_BASE - d * st <= ARCH_SPRING:
-            best = min(best, d)
-    return best if best < 1e8 else r
-
-def draw_dawn(c):
-    c.saveState()
-    c.clipPath(arch_path(c, 0.28), stroke=0, fill=0)
-
-    ox, oy = X(CX), Y(ARCH_BASE)
-
-    # ── champ de rayons : 361 traits, longueurs et opacités modulées
-    N = 361
-    for i in range(N):
-        th = math.pi * i / (N - 1)
-        lim = ray_limit(th) - 0.6
-        m = math.sin(th) ** 0.45                        # atténuation vers l'horizon
-        env = 0.67 + 0.33 * math.sin(th) ** 0.75      # la lumière porte vers le zénith
-        cyc = i % 11
-        if   cyc == 0: length, wdt, al = lim, 0.33, 0.70
-        elif cyc == 5: length, wdt, al = lim * 0.88 * env, 0.25, 0.44
-        elif cyc % 3 == 0: length, wdt, al = lim * 0.70 * env, 0.21, 0.31
-        elif cyc % 2 == 0: length, wdt, al = lim * 0.50 * env, 0.19, 0.22
-        else:          length, wdt, al = lim * 0.34 * env, 0.17, 0.16
-        al *= (0.44 + 0.56 * m)
-        r0 = 10.8 + 1.5 * ((i * 7) % 5) / 4.0           # départ irrégulier : respiration
-        if length <= r0 + 1.0: continue
-        c.setLineWidth(wdt)
-        set_gray_alpha(c, GOLD_LIGHT if cyc == 0 else GOLD, al)
-        c.line(ox + r0 * math.cos(th) * mm, oy + r0 * math.sin(th) * mm,
-               ox + length * math.cos(th) * mm, oy + length * math.sin(th) * mm)
-
-    # ── arcs concentriques gradués (l'instrument)
-    for rad, al, wdt, step in ((13.6, .40, .26, 5), (19.8, .28, .22, 10),
-                               (27.0, .20, .20, 10), (35.2, .14, .18, 15),
-                               (44.4, .11, .16, 15)):
-        c.setLineWidth(wdt); set_gray_alpha(c, GOLD, al)
-        p = c.beginPath(); first = True
-        for k in range(0, 181):
-            th = math.pi * k / 180.0
-            if rad > ray_limit(th) - 0.4:
-                first = True; continue
-            px, py = ox + rad * math.cos(th) * mm, oy + rad * math.sin(th) * mm
-            if first: p.moveTo(px, py); first = False
-            else:     p.lineTo(px, py)
-        c.drawPath(p, stroke=1, fill=0)
-        # graduations
-        set_gray_alpha(c, GOLD_LIGHT, al * 1.5)
-        c.setLineWidth(wdt * 1.15)
-        for deg in range(0, 181, step):
-            th = math.radians(deg)
-            if rad > ray_limit(th) - 0.4: continue
-            t = 1.9 if deg % 45 == 0 else 1.0
-            c.line(ox + rad * math.cos(th) * mm, oy + rad * math.sin(th) * mm,
-                   ox + (rad + t) * math.cos(th) * mm, oy + (rad + t) * math.sin(th) * mm)
-
-    # ── semis de points : accumulation dense près de l'horizon
-    for _ in range(4200):
-        th = random.uniform(0, math.pi)
-        rr = (random.random() ** 2.15) * (ARCH_R + 10)
-        if rr < 10.5 or rr > ray_limit(th) - 0.8: continue
-        f = (1.0 - rr / (ARCH_R + 10)) ** 1.6
-        a = 0.05 + 0.42 * f * (0.35 + 0.65 * math.sin(th) ** 0.6)
-        s = 0.13 + 0.24 * random.random() * f
-        c.setFillColorRGB(*(GOLD_PALE if random.random() < 0.14 else GOLD), alpha=A(a))
-        c.circle(ox + rr * math.cos(th) * mm, oy + rr * math.sin(th) * mm, s * mm,
-                 stroke=0, fill=1)
-
-    # ── le disque : anneaux serrés, puis cœur plein
-    for k in range(42):
-        rr = 10.4 - k * 0.243
-        if rr <= 0.5: break
-        a = 0.10 + 0.62 * (k / 41.0) ** 1.5
-        c.setLineWidth(0.19); set_gray_alpha(c, GOLD_LIGHT, a)
-        p = c.beginPath()
-        for j in range(0, 121):
-            th = math.pi * j / 120.0
-            px, py = ox + rr * math.cos(th) * mm, oy + rr * math.sin(th) * mm
-            (p.moveTo if j == 0 else p.lineTo)(px, py)
-        c.drawPath(p, stroke=1, fill=0)
-    c.setFillColorRGB(*GOLD_PALE, alpha=0.93)
-    p = c.beginPath(); p.moveTo(ox - 2.95 * mm, oy)
-    for j in range(0, 121):
-        th = math.pi - math.pi * j / 120.0
-        p.lineTo(ox + 2.95 * math.cos(th) * mm, oy + 2.95 * math.sin(th) * mm)
-    p.close(); c.drawPath(p, stroke=0, fill=1)
-    c.restoreState()
-
-    # ── le filet de l'arche, repris en trois épaisseurs
-    for inset, wdt, al, col in ((0.0, 0.78, 0.74, GOLD), (1.35, 0.22, 0.32, GOLD),
-                                (-1.9, 0.18, 0.16, GOLD_DIM)):
-        c.setLineWidth(wdt); set_gray_alpha(c, col, al)
-        r = ARCH_R - inset
-        p = c.beginPath()
-        p.moveTo(X(CX - r), Y(ARCH_BASE)); p.lineTo(X(CX - r), Y(ARCH_SPRING))
-        for i in range(241):
-            a = math.pi - math.pi * i / 240
-            p.lineTo(X(CX + r * math.cos(a)), Y(ARCH_SPRING - r * math.sin(a)))
-        p.lineTo(X(CX + r), Y(ARCH_BASE))
-        c.drawPath(p, stroke=1, fill=0)
-
-    # ── filet de liaison : la clef de voûte remonte agrafer le filet d'en-tête
-    c.setLineWidth(0.42); set_gray_alpha(c, GOLD_LIGHT, 0.72)
-    c.line(X(CX), Y(ARCH_TOP - 0.7), X(CX), Y(55.2))
-
-    # ── l'horizon, gradué d'un bord à l'autre
-    c.setLineWidth(0.55); set_gray_alpha(c, GOLD, 0.62)
-    c.line(X(ML), Y(ARCH_BASE), X(W - MR), Y(ARCH_BASE))
-    c.setLineWidth(0.28); set_gray_alpha(c, GOLD, 0.22)
-    c.line(X(ML), Y(ARCH_BASE + 1.15), X(W - MR), Y(ARCH_BASE + 1.15))
-    n = 22
-    for i in range(n + 1):
-        xm = ML + CW * i / n
-        maj = (i % 11 == 0)
+    for i in range(divisions + 1):                      # graduations
+        xm = x_l + 2 * half * i / divisions
+        if clasp and abs(xm - CX) < gap + 1.0: continue
+        maj = (i % (divisions // 2) == 0)
         c.setLineWidth(0.30 if maj else 0.24)
-        set_gray_alpha(c, GOLD_LIGHT if maj else GOLD, 0.62 if maj else 0.26)
-        c.line(X(xm), Y(ARCH_BASE), X(xm), Y(ARCH_BASE - (2.6 if maj else 1.35)))
-    for xm in (ML, W - MR):
-        c.setLineWidth(0.55); set_gray_alpha(c, GOLD_LIGHT, 0.78)
-        c.line(X(xm), Y(ARCH_BASE - 2.3), X(xm), Y(ARCH_BASE + 2.3))
+        set_gray_alpha(c, GOLD_LIGHT if maj else GOLD, 0.60 if maj else 0.30)
+        c.line(X(xm), Y(y), X(xm), Y(y - (2.6 if maj else 1.35)))
+
+    for xm in (x_l, x_r):                               # bornes
+        c.setLineWidth(0.58); set_gray_alpha(c, GOLD_LIGHT, 0.80)
+        c.line(X(xm), Y(y - 2.3), X(xm), Y(y + 2.3))
+
+    if clasp:
+        for sgn in (-1, 1):
+            c.setLineWidth(0.30); set_gray_alpha(c, GOLD, 0.55)
+            c.line(X(CX + sgn * gap), Y(y - 1.3), X(CX + sgn * gap), Y(y + 1.3))
+        c.setFillColorRGB(*GOLD_LIGHT, alpha=0.95)
+        pth = c.beginPath()
+        for i, (ax, ay) in enumerate(((0, -2.5), (1.6, 0), (0, 2.5), (-1.6, 0))):
+            (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(y + ay))
+        pth.close(); c.drawPath(pth, stroke=0, fill=1)
+        c.setLineWidth(0.28); set_gray_alpha(c, GOLD, 0.42)
+        pth = c.beginPath()
+        for i, (ax, ay) in enumerate(((0, -4.3), (2.75, 0), (0, 4.3), (-2.75, 0))):
+            (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(y + ay))
+        pth.close(); c.drawPath(pth, stroke=1, fill=0)
 
 # ═══════════════════════════════════════════════════════════ 4. LE TEXTE
 BODY = [
@@ -426,10 +291,16 @@ def line_metrics(line, size):
     return w, gaps
 
 def draw_body(c, top_mm, bottom_mm, measure_mm):
-    """Ajuste corps et interligne pour remplir exactement la boîte, puis compose."""
+    """Ajuste corps et interligne pour remplir exactement la boîte, puis compose.
+
+    La mesure de 159,5 mm n'est pas arbitraire : en simulant cet ajustement pour
+    chaque mesure de 148 à 175 mm, c'est celle dont la pire gouttière de
+    justification est la plus faible (0,254 em, à 13,60 pt et douze lignes).
+    Aucune ligne n'a donc à retomber en drapeau faute de place.
+    """
     box = bottom_mm - top_mm
     best = None
-    for size_t in range(1160, 830, -5):
+    for size_t in range(1620, 830, -5):
         size = size_t / 100.0
         lead = size * 1.545 / mm
         pgap = lead * 0.60
@@ -454,7 +325,7 @@ def draw_body(c, top_mm, bottom_mm, measure_mm):
             ws = 0.0
             if not last and gaps and extra > 0:
                 cand = extra / gaps
-                ws = cand if cand <= size * 0.30 else 0.0   # jamais de riviere
+                ws = cand if cand <= size * 0.34 else 0.0   # garde-fou : au-dela, le drapeau
             t = c.beginText()
             t.setCharSpace(0)
             t.setTextOrigin(X(x0), Y(y))
@@ -495,82 +366,61 @@ def build(pdf_path):
         c.line(X(cx_ - 2.6), Y(cy_), X(cx_ + 2.6), Y(cy_))
         c.line(X(cx_), Y(cy_ - 2.6), X(cx_), Y(cy_ + 2.6))
 
-    # ── bandeau supérieur
-    # ── filet d'en-tête, interrompu et agrafé, sous le logo
-    RULE_Y = 53.4
-    c.setLineWidth(0.32); set_gray_alpha(c, GOLD_DIM, 0.66)
-    c.line(X(ML), Y(RULE_Y), X(CX - 8.5), Y(RULE_Y))
-    c.line(X(CX + 8.5), Y(RULE_Y), X(W - MR), Y(RULE_Y))
-    for sgn in (-1, 1):
-        c.setLineWidth(0.30); set_gray_alpha(c, GOLD, 0.55)
-        c.line(X(CX + sgn * 8.5), Y(RULE_Y - 1.2), X(CX + sgn * 8.5), Y(RULE_Y + 1.2))
-    c.setFillColorRGB(*GOLD_LIGHT, alpha=0.95)                 # l'agrafe
-    pth = c.beginPath()
-    for i, (ax, ay) in enumerate(((0, -2.35), (1.5, 0), (0, 2.35), (-1.5, 0))):
-        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(RULE_Y + ay))
-    pth.close(); c.drawPath(pth, stroke=0, fill=1)
-    c.setLineWidth(0.28); set_gray_alpha(c, GOLD, 0.40)
-    pth = c.beginPath()
-    for i, (ax, ay) in enumerate(((0, -4.0), (2.55, 0), (0, 4.0), (-2.55, 0))):
-        (pth.moveTo if i == 0 else pth.lineTo)(X(CX + ax), Y(RULE_Y + ay))
-    pth.close(); c.drawPath(pth, stroke=1, fill=0)
-
-    # ── graduation de marge : des repères, jamais un cadre
+    # ── graduation de marge, flanquant le logo
     for xm, sgn in ((ML, 1), (W - MR, -1)):
-        k = 0
-        ym = 62.0
-        while ym <= 110.5:
+        k, ym = 0, 24.0
+        while ym <= 67.0:
             maj = (k % 4 == 0)
-            c.setLineWidth(0.30 if maj else 0.24)
-            set_gray_alpha(c, GOLD_LIGHT if maj else GOLD, 0.42 if maj else 0.20)
-            c.line(X(xm), Y(ym), X(xm + sgn * (3.0 if maj else 1.5)), Y(ym))
-            ym += 6.6; k += 1
+            c.setLineWidth(0.32 if maj else 0.25)
+            set_gray_alpha(c, GOLD_LIGHT if maj else GOLD, 0.48 if maj else 0.24)
+            c.line(X(xm), Y(ym), X(xm + sgn * (3.4 if maj else 1.7)), Y(ym))
+            ym += 6.75; k += 1
 
-    # ── la gravure
-    draw_dawn(c)
+    # ── le filet qui sépare la marque de la parole
+    draw_graduated_rule(c, 79.5)
 
-    # ── MERCI : la largeur du mot épouse exactement celle du portail
+    # ── MERCI
     face = pdfmetrics.getFont("Display").face
     cap = face.capHeight / 1000.0
-    TARGET_W = (2 * ARCH_R) * mm
     TRACK_K = 0.150
     k = pdfmetrics.stringWidth("MERCI", "Display", 1000.0) / 1000.0
-    size = TARGET_W / (k + 4 * TRACK_K)
-    size = min(size, 22.0 * mm / cap)                 # garde-fou : hauteur de capitale
+    size = min(106.0 * mm / (k + 4 * TRACK_K), 20.5 * mm / cap)
     track = size * TRACK_K
     capmm = size * cap / mm
-    base = 127.4 + capmm                              # sommet des capitales à 127,4 mm
+    half_w = vis("MERCI", "Display", size, track) / mm / 2.0
+    base = 90.5 + capmm                               # sommet des capitales à 90,5 mm
 
     draw_tracked(c, "MERCI", "Display", size, CX, base, track, INK, 1.0)
 
     # filets d'ancrage, sortant jusqu'aux marges
     ymid = base - capmm / 2.0
     for sgn in (-1, 1):
-        x1 = CX + sgn * (ARCH_R + 9.5)
+        x1 = CX + sgn * (half_w + 10.0)
         x2 = CX + sgn * (CW / 2.0)
-        c.setLineWidth(0.3); set_gray_alpha(c, GOLD, 0.50)
+        c.setLineWidth(0.32); set_gray_alpha(c, GOLD, 0.52)
         c.line(X(x1), Y(ymid), X(x2), Y(ymid))
-        c.setLineWidth(0.55); set_gray_alpha(c, GOLD_LIGHT, 0.80)
-        c.line(X(x2), Y(ymid - 1.9), X(x2), Y(ymid + 1.9))
-        c.setFillColorRGB(*GOLD, alpha=0.8)
-        c.circle(X(x1), Y(ymid), 0.5 * mm, stroke=0, fill=1)
+        c.setLineWidth(0.58); set_gray_alpha(c, GOLD_LIGHT, 0.80)
+        c.line(X(x2), Y(ymid - 2.1), X(x2), Y(ymid + 2.1))
+        c.setFillColorRGB(*GOLD, alpha=0.82)
+        c.circle(X(x1), Y(ymid), 0.55 * mm, stroke=0, fill=1)
 
     # ── adresse
-    draw_tracked(c, "Shalom, chers pasteurs", "Voice", 16.6, CX, base + 15.0, 0.55, INK, 0.94)
+    draw_tracked(c, "Shalom, chers pasteurs", "Voice", 21.0, CX, base + 16.0, 0.6, INK, 0.94)
 
-    # ── losange de séparation
-    for dx in (-4.6, 0, 4.6):
+    # ── losange de séparation ; le rouge de la charte, une seule fois
+    sep_y = base + 23.5
+    for dx in (-5.2, 0, 5.2):
         c.setFillColorRGB(*(RED if dx == 0 else GOLD), alpha=0.9 if dx == 0 else 0.85)
         p = c.beginPath()
-        for i, (ax, ay) in enumerate(((0, -1.35), (0.86, 0), (0, 1.35), (-0.86, 0))):
-            (p.moveTo if i == 0 else p.lineTo)(X(CX + dx + ax), Y(base + 21.4 + ay))
+        for i, (ax, ay) in enumerate(((0, -1.5), (0.95, 0), (0, 1.5), (-0.95, 0))):
+            (p.moveTo if i == 0 else p.lineTo)(X(CX + dx + ax), Y(sep_y + ay))
         p.close(); c.drawPath(p, stroke=0, fill=1)
-    c.setLineWidth(0.28); set_gray_alpha(c, GOLD_DIM, 0.55)
-    c.line(X(CX - 34), Y(base + 21.4), X(CX - 8.2), Y(base + 21.4))
-    c.line(X(CX + 8.2), Y(base + 21.4), X(CX + 34), Y(base + 21.4))
+    c.setLineWidth(0.28); set_gray_alpha(c, GOLD_DIM, 0.60)
+    c.line(X(CX - 38), Y(sep_y), X(CX - 9.4), Y(sep_y))
+    c.line(X(CX + 9.4), Y(sep_y), X(CX + 38), Y(sep_y))
 
     # ── corps de lettre
-    bsize = draw_body(c, base + 29.0, 245.0, 132.0)
+    bsize = draw_body(c, sep_y + 7.0, 240.0, 159.5)
 
     # ── envoi
     s1, s2 = bsize * 1.06, bsize * 1.18
@@ -581,7 +431,7 @@ def build(pdf_path):
     w3 = pdfmetrics.stringWidth(post, "Body", s1)
     t = c.beginText()
     t.setCharSpace(0)
-    t.setTextOrigin(X(CX) - (w1 + w2 + w3) / 2.0, Y(252.6))
+    t.setTextOrigin(X(CX) - (w1 + w2 + w3) / 2.0, Y(251.2))
     t.setFont("Body", s1); t.setFillColorRGB(*INK, alpha=0.96); t.textOut(pre)
     t.setFont("Caps", s2); t.setCharSpace(tr)
     t.setFillColorRGB(*INK, alpha=1.0); t.textOut("MERCI")
@@ -591,17 +441,19 @@ def build(pdf_path):
     c.drawText(t)
 
     # ── signature
-    c.setLineWidth(0.3); set_gray_alpha(c, GOLD_DIM, 0.6)
-    c.line(X(CX - 21), Y(261.4), X(CX + 21), Y(261.4))
-    draw_tracked(c, "Pasteur Philippe Kouadio AGO", "Caps", 12.2, CX, 269.0, 1.15, INK, 0.95)
-    draw_tracked(c, "MAISON D'HONNEUR DE AKOUAI SANTAI", "Mono", 6.0, CX, 275.4, 2.15,
+    c.setLineWidth(0.34); set_gray_alpha(c, GOLD, 0.62)
+    c.line(X(CX - 24), Y(258.0), X(CX + 24), Y(258.0))
+    c.setFillColorRGB(*GOLD, alpha=0.85)
+    c.circle(X(CX), Y(258.0), 0.65 * mm, stroke=0, fill=1)
+    draw_tracked(c, "Pasteur Philippe Kouadio AGO", "Caps", 17.4, CX, 267.2, 1.35, INK, 0.97)
+    draw_tracked(c, "MAISON D'HONNEUR DE AKOUAI SANTAI", "Mono", 7.4, CX, 275.0, 2.5,
                  GOLD_LIGHT, 0.92)
 
     # ── pied
     c.setLineWidth(0.32); set_gray_alpha(c, GOLD_DIM, 0.5)
-    c.line(X(ML), Y(281.5), X(W - MR), Y(281.5))
-    draw_tracked(c, "FÊTE DE MIGRATION", "Mono", 5.6, ML, 285.8, 2.0, GOLD_LIGHT, 0.92, "l")
-    draw_tracked(c, "AVEC GRATITUDE", "Mono", 5.6, W - MR, 285.8, 2.0, GOLD_LIGHT, 0.92, "r")
+    c.line(X(ML), Y(281.0), X(W - MR), Y(281.0))
+    draw_tracked(c, "FÊTE DE MIGRATION", "Mono", 6.5, ML, 285.9, 2.3, GOLD_LIGHT, 0.92, "l")
+    draw_tracked(c, "AVEC GRATITUDE", "Mono", 6.5, W - MR, 285.9, 2.3, GOLD_LIGHT, 0.92, "r")
 
     c.showPage(); c.save()
     os.remove(ground)

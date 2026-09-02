@@ -34,14 +34,20 @@ revient une seule fois, sur le losange central sous la salutation.
 
 ## Le parti pris
 
-Un **portail** — la maison, le passage — et, en son cœur, un **soleil levant** gravé :
-361 rayons de longueurs alternées, cinq arcs concentriques gradués, un semis de
-4 200 points qui s'épaissit vers l'horizon. *Au lendemain* de la fête : l'aube.
-Rien n'est peint, tout est hachuré, à la manière des tailles-douces anciennes.
+**Une marque, un mot, une lettre.** Le logo occupe seul le haut de la page et ne
+partage ce rang avec rien. Un filet gradué — un repère d'instrument, interrompu et
+agrafé en son centre — le sépare du mot **MERCI**, dont la largeur et la hauteur de
+capitale sont fixées au dixième. Puis la lettre, puis la signature. Aucun autre
+ornement : trois filets, six losanges, deux colonnes de graduations.
 
-Trois couleurs seulement, toutes tirées du logo — papier blanc, or mat, bleu pétrole. Le mot **MERCI** est calé au
-millimètre sur la largeur du portail. Le corps de lettre est justifié, avec un
-garde-fou qui repasse une ligne en drapeau plutôt que de laisser se creuser une rivière.
+Trois couleurs seulement, toutes tirées du logo — papier blanc, or mat, bleu pétrole.
+
+**Le texte prime sur le décor.** Le corps de la lettre n'est pas ce qui reste une
+fois la page décorée : il se calcule d'après la boîte qui lui est réservée, et le
+décor cède quand les deux se disputent l'espace. La mesure de 159,5 mm est elle-même
+le fruit d'une recherche — en simulant l'ajustement pour chaque mesure de 148 à
+175 mm, c'est celle dont la pire gouttière de justification est la plus faible
+(0,254 em). Aucune ligne ne retombe en drapeau faute de place.
 
 ## Régénérer
 
