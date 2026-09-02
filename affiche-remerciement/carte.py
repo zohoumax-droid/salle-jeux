@@ -515,10 +515,30 @@ def build(pdf_path):
         x1 = COL_CX + sgn * (tw/mm/2.0 + 6.0)
         c.line(X(x1), Y(171.0), X(COL_CX + sgn * 62.0), Y(171.0))
 
-    kn = pdfmetrics.stringWidth("Philippe Kouadio AGO", "Script", 1000.0) / 1000.0
-    nsize = 138.0 * mm / kn
+    # Le nom de famille quitte l'anglaise : son « A » à boucle se confond avec un
+    # « U », et un patronyme ne se devine pas. Capitales droites, donc — et leur
+    # corps est calé sur la hauteur de capitale de l'anglaise, non sur son corps,
+    # faute de quoi les deux écritures ne se tiendraient pas sur la même ligne.
+    GIVEN, FAMILY = "Philippe Kouadio", "AGO"
+    cap_s = pdfmetrics.getFont("Script").face.capHeight / 1000.0
+    cap_f = pdfmetrics.getFont("SansBd").face.capHeight / 1000.0
+    ratio = 0.62 * cap_s / cap_f
+    ks = pdfmetrics.stringWidth(GIVEN, "Script", 1000.0) / 1000.0
+    kf = pdfmetrics.stringWidth(FAMILY, "SansBd", 1000.0) / 1000.0
+    GAP, TRACK = 0.24, 0.13   # la lettre de sortie de l'anglaise réclame de l'air
+    nsize = 140.0 * mm / (ks + GAP + ratio * (kf + TRACK * (len(FAMILY) - 1)))
+    fsize = nsize * ratio
+    w_given = nsize * ks
+    w_family = fsize * kf + fsize * TRACK * (len(FAMILY) - 1)
+    x0 = X(COL_CX) - (w_given + nsize * GAP + w_family) / 2.0
+
     c.setFont("Script", nsize); c.setFillColorRGB(*INK, alpha=1.0)
-    c.drawString(X(COL_CX) - nsize*kn/2.0, Y(194.0), "Philippe Kouadio AGO")
+    c.drawString(x0, Y(194.0), GIVEN)
+    t = c.beginText()
+    t.setTextOrigin(x0 + w_given + nsize * GAP, Y(194.0))
+    t.setFont("SansBd", fsize); t.setCharSpace(fsize * TRACK)
+    t.setFillColorRGB(*INK, alpha=1.0); t.textOut(FAMILY)
+    t.setCharSpace(0); c.drawText(t)
 
     c.showPage(); c.save()
     os.remove(ground); os.remove(tmp)

@@ -13,6 +13,12 @@ principale) et une **affiche** portrait sobre.
 
 Bouquet à gauche ; à droite, le logo en tête, « Remerciement » à l'anglaise, la
 lettre, puis le nom du pasteur en grand.
+
+Le patronyme **AGO** quitte l'anglaise et passe en capitales droites : dans
+Great Vibes, le « A » capital est une forme à boucle qui se confond avec un
+« U », et un nom de famille ne se devine pas. Son corps est calé sur la
+*hauteur de capitale* de l'anglaise, non sur son corps — sans quoi les deux
+écritures ne se tiendraient pas sur la même ligne.
 Tout est dessiné en vectoriel : il n'y a aucune image de fleur dans le fichier.
 
 ### Comment on dessine une rose
